@@ -1,0 +1,172 @@
+{
+  "notes": "Contains ONLY items and prices clearly readable from the supplied Bangin' menu image (Prices include 5% GST -> 2.5% CGST + 2.5% SGST). Cropped/blurry menu sections are intentionally omitted and must be configured via Admin Portal or CSV import.",
+  "brand": {
+    "brandName": "Bangin'",
+    "phone": "95851 95800",
+    "taxMode": "INCLUSIVE",
+    "defaultCgstBps": 250,
+    "defaultSgstBps": 250,
+    "defaultIgstBps": 500
+  },
+  "taxCategories": [
+    {
+      "name": "Restaurant Service 5% (Incl.)",
+      "hsnSacCode": "996331",
+      "isTaxInclusive": true,
+      "cgstBps": 250,
+      "sgstBps": 250,
+      "igstBps": 500
+    }
+  ],
+  "categories": [
+    { "name": "Fried Chicken", "displayOrder": 1 },
+    { "name": "Chicken Buckets", "displayOrder": 2 },
+    { "name": "Mojitos", "displayOrder": 3 }
+  ],
+  "products": [
+    {
+      "categoryName": "Fried Chicken",
+      "sku": "FC-POPCORN",
+      "name": "Fried Chicken Popcorn",
+      "description": "Crispy fried chicken popcorn",
+      "foodType": "NON_VEG",
+      "basePricePaise": 18000,
+      "variants": [
+        { "name": "Medium", "pricePaise": 18000, "skuSuffix": "M", "isDefault": true },
+        { "name": "Large", "pricePaise": 25000, "skuSuffix": "L", "isDefault": false }
+      ]
+    },
+    {
+      "categoryName": "Fried Chicken",
+      "sku": "FC-STRIPS",
+      "name": "Fried Chicken Strips",
+      "description": "Crispy fried chicken strips",
+      "foodType": "NON_VEG",
+      "basePricePaise": 18000,
+      "variants": [
+        { "name": "Medium", "pricePaise": 18000, "skuSuffix": "M", "isDefault": true },
+        { "name": "Large", "pricePaise": 25000, "skuSuffix": "L", "isDefault": false }
+      ]
+    },
+    {
+      "categoryName": "Fried Chicken",
+      "sku": "FC-WINGS",
+      "name": "Fried Chicken Wings",
+      "description": "Crispy fried chicken wings",
+      "foodType": "NON_VEG",
+      "basePricePaise": 18000,
+      "variants": [
+        { "name": "Medium", "pricePaise": 18000, "skuSuffix": "M", "isDefault": true },
+        { "name": "Large", "pricePaise": 25000, "skuSuffix": "L", "isDefault": false }
+      ]
+    },
+    {
+      "categoryName": "Fried Chicken",
+      "sku": "FC-LOLLIPOP",
+      "name": "Fried Chicken Lollipop",
+      "description": "Crispy fried chicken lollipop",
+      "foodType": "NON_VEG",
+      "basePricePaise": 18000,
+      "variants": [
+        { "name": "Medium", "pricePaise": 18000, "skuSuffix": "M", "isDefault": true },
+        { "name": "Large", "pricePaise": 25000, "skuSuffix": "L", "isDefault": false }
+      ]
+    },
+    {
+      "categoryName": "Fried Chicken",
+      "sku": "FC-LEG",
+      "name": "Fried Chicken Leg",
+      "description": "Crispy fried chicken leg",
+      "foodType": "NON_VEG",
+      "basePricePaise": 18000,
+      "variants": [
+        { "name": "Medium", "pricePaise": 18000, "skuSuffix": "M", "isDefault": true },
+        { "name": "Large", "pricePaise": 25000, "skuSuffix": "L", "isDefault": false }
+      ]
+    },
+    {
+      "categoryName": "Chicken Buckets",
+      "sku": "CB-POPCORN",
+      "name": "Chicken Bucket (Small Popcorn)",
+      "description": "2 Wings + 2 Lollipops + 2 Strips + Small Popcorn",
+      "foodType": "NON_VEG",
+      "basePricePaise": 30000,
+      "isCombo": true,
+      "variants": []
+    },
+    {
+      "categoryName": "Chicken Buckets",
+      "sku": "CB-LEGS",
+      "name": "Chicken Bucket (2 Legs)",
+      "description": "2 Wings + 2 Lollipops + 2 Strips + 2 Legs",
+      "foodType": "NON_VEG",
+      "basePricePaise": 35000,
+      "isCombo": true,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-BLUE-LAGOON",
+      "name": "Blue Lagoon Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-LEMON-MINT",
+      "name": "Lemon Mint Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-GREEN-APPLE",
+      "name": "Green Apple Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-BLACKCURRANT",
+      "name": "Blackcurrant Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-WATERMELON",
+      "name": "Watermelon Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-BUBBLE-GUM",
+      "name": "Bubble Gum Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-PEACH",
+      "name": "Peach Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    },
+    {
+      "categoryName": "Mojitos",
+      "sku": "MOJ-ORANGE",
+      "name": "Orange Mojito",
+      "foodType": "VEG",
+      "basePricePaise": 8000,
+      "variants": []
+    }
+  ]
+}

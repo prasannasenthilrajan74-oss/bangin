@@ -1,0 +1,10 @@
+# Template for partially cropped or low-resolution sections of the Bangin' menu image.
+# Fill in exact names and prices (in rupees) and upload via Admin Portal -> Products -> Import CSV.
+# NOTE: Uncertain items are NOT pre-populated with guessed prices.
+categoryName,sku,name,foodType,priceRupees,description,hsnSacCode,isAvailable
+Rolls,ROLL-01,UPDATE_FROM_FULL_MENU,NON_VEG,,Cropped on left edge of reference image (12 prices visible: 130-240 INR),996331,false
+Burgers,BURG-01,UPDATE_FROM_FULL_MENU,NON_VEG,,Cropped on left edge of reference image (6 prices visible: 90-180 INR),996331,false
+Dips,DIP-SMOOTH-MAYO,Smooth Mayo,VEG,,Confirm exact price from high-res menu (10 or 20 INR),996331,false
+Loaded Fries / Nachos,LFN-01,UPDATE_FROM_FULL_MENU,VEG,,Prices cropped on right edge of reference image,996331,false
+Loaded Popcorn,LP-01,UPDATE_FROM_FULL_MENU,NON_VEG,,Confirm flavors and exact price from high-res menu,996331,false
+Milkshakes,MS-01,UPDATE_FROM_FULL_MENU,VEG,,Price cropped on right edge of reference image,996331,false

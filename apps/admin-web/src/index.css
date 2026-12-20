@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-midnight: #111827;
+  --color-dark-band: #0b1220;
+  --color-panel: #1a2539;
+  --color-surface: #202b40;
+  --color-surface-elevated: #252f43;
+  --color-field: #293750;
+  --color-placeholder: #35425a;
+  --color-border-subtle: #344158;
+  --color-border-strong: #46536a;
+  --color-ice-white: #f2f5fc;
+  --color-blue-mist: #b8c4d9;
+  --color-slate-blue: #8295c1;
+  --color-cobalt: #243e8c;
+  --color-cobalt-hover: #2e4fa8;
+  --color-cobalt-bright: #3b62cc;
+  --color-gold: #e7bb58;
+  --color-gold-hover: #ecc66e;
+
+  --color-brand-primary: #243e8c;
+  --color-brand-primary-hover: #2e4fa8;
+  --color-brand-tint: rgba(36, 62, 140, 0.28);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #111827;
+    color: #f2f5fc;
+    color-scheme: dark;
+  }
+
+  select option {
+    background-color: #1a2539;
+    color: #f2f5fc;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: #e7bb58;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

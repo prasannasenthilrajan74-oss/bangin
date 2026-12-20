@@ -1,0 +1,28 @@
+{
+  "name": "bangin-pos-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first restaurant billing and business management system (Tauri 2 POS, NestJS API, React Admin Portal)",
+  "scripts": {
+    "dev:backend": "pnpm --filter @bangin/backend dev",
+    "dev:admin": "pnpm --filter @bangin/admin-web dev",
+    "dev:desktop": "pnpm --filter @bangin/desktop tauri dev",
+    "build:shared": "pnpm --filter @bangin/shared-contracts build",
+    "build:backend": "pnpm --filter @bangin/backend build",
+    "build:admin": "pnpm --filter @bangin/admin-web build",
+    "build:desktop-ui": "pnpm --filter @bangin/desktop build",
+    "build:desktop": "pnpm --filter @bangin/desktop tauri build",
+    "build": "pnpm build:shared && pnpm build:backend && pnpm build:admin && pnpm build:desktop-ui",
+    "test:shared": "pnpm --filter @bangin/shared-contracts test",
+    "test:backend": "pnpm --filter @bangin/backend test",
+    "test:admin": "pnpm --filter @bangin/admin-web test",
+    "test:desktop-ui": "pnpm --filter @bangin/desktop test",
+    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "test": "pnpm test:shared && pnpm test:backend && pnpm test:admin && pnpm test:desktop-ui && pnpm test:rust",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

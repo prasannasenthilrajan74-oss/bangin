@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: bangin-backend
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile.backend
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: API_PREFIX
+        value: api/v1
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TTL
+        value: 15m
+      - key: JWT_REFRESH_TTL
+        value: 7d
+      - key: STORAGE_DRIVER
+        value: local
+      - key: STORAGE_LOCAL_DIR
+        value: ./uploads
+      - key: BACKUP_DIR
+        value: ./backups
+      - key: BACKUP_RETENTION_DAYS
+        value: "30"
+      - key: INITIAL_ADMIN_USERNAME
+        value: admin
+      - key: INITIAL_ADMIN_FULL_NAME
+        value: Store Administrator
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: INITIAL_BRAND_NAME
+        value: "Bangin'"
+      - key: INITIAL_BRANCH_NAME
+        value: Main Shop
+      - key: INITIAL_BRANCH_CODE
+        value: S
+      - key: INITIAL_STATE_CODE
+        value: "33"
+      - key: FEATURE_CUSTOMER_LOYALTY
+        value: "false"
