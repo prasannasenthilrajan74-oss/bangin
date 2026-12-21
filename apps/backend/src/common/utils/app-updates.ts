@@ -10,7 +10,8 @@ export interface AppUpdateManifest {
   publishedAt: string | Date;
 }
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const POSITIVE_CACHE_TTL_MS = 5 * 60 * 1000;
+const NEGATIVE_CACHE_TTL_MS = 15 * 1000;
 let cachedRelease: { repo: string; fetchedAt: number; value: AppUpdateManifest | null } | null =
   null;
 
@@ -71,7 +72,8 @@ export async function fetchGithubLatestManifest(repo: string): Promise<AppUpdate
   }
 
   const now = Date.now();
-  if (cachedRelease && cachedRelease.repo === cleanRepo && now - cachedRelease.fetchedAt < CACHE_TTL_MS) {
+  const ttl = cachedRelease?.value ? POSITIVE_CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS;
+  if (cachedRelease && cachedRelease.repo === cleanRepo && now - cachedRelease.fetchedAt < ttl) {
     return cachedRelease.value;
   }
 
@@ -80,7 +82,7 @@ export async function fetchGithubLatestManifest(repo: string): Promise<AppUpdate
       `https://github.com/${cleanRepo}/releases/latest/download/latest.json`,
       {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(10000),
       },
     );
     if (!res.ok) {
