@@ -861,7 +861,7 @@ impl SyncEngine {
     fn collect_telemetry(&self) -> AppResult<SyncTelemetryDto> {
         let db_integrity_ok = self.db.is_integrity_ok();
         self.db.with_conn(|conn| {
-            let app_version = get_config_or(conn, "app_version", env!("CARGO_PKG_VERSION"))?;
+            let app_version = env!("CARGO_PKG_VERSION").to_string();
             let pending_upload_count: i64 = conn.query_row(
                 "SELECT COUNT(*) FROM sync_events WHERE status IN ('PENDING', 'IN_FLIGHT')",
                 [],

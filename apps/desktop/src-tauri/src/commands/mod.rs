@@ -108,7 +108,7 @@ pub async fn enroll_device_impl(
         ));
     }
 
-    let app_version = db.with_conn(|conn| get_config_or(conn, "app_version", "1.0.0"))?;
+    let app_version = env!("CARGO_PKG_VERSION").to_string();
     let client = Client::builder()
         .timeout(std::time::Duration::from_secs(15))
         .build()?;
