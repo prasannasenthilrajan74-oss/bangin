@@ -255,6 +255,32 @@ fn test_sqlite_pragmas_and_immutability_triggers() {
             assert!(del_audit.is_err());
             let upd_audit = conn.execute("UPDATE audit_logs SET action = 'TAMPERED'", []);
             assert!(upd_audit.is_err());
+
+            // Verify migration checksums accept CRLF->LF upgrade and reject tampering
+            let m1_lf = include_str!("../migrations/0001_local_pos.sql").replace("\r\n", "\n");
+            let m1_lf_hash = sha256_hex(m1_lf.as_bytes());
+            let m1_crlf_hash = sha256_hex(m1_lf.replace('\n', "\r\n").as_bytes());
+            conn.execute(
+                "UPDATE schema_migrations SET checksum_sha256 = ?1 WHERE version = '0001_local_pos'",
+                rusqlite::params![m1_crlf_hash],
+            )?;
+            crate::db::run_migrations(conn).expect("CRLF legacy checksum must upgrade cleanly");
+            let stored_hash: String = conn.query_row(
+                "SELECT checksum_sha256 FROM schema_migrations WHERE version = '0001_local_pos'",
+                [],
+                |r| r.get(0),
+            )?;
+            assert_eq!(stored_hash, m1_lf_hash);
+
+            conn.execute(
+                "UPDATE schema_migrations SET checksum_sha256 = '0000' WHERE version = '0001_local_pos'",
+                [],
+            )?;
+            assert!(crate::db::run_migrations(conn).is_err());
+            conn.execute(
+                "UPDATE schema_migrations SET checksum_sha256 = ?1 WHERE version = '0001_local_pos'",
+                rusqlite::params![m1_lf_hash],
+            )?;
             Ok(())
         })
         .expect("pragmas and audit triggers");

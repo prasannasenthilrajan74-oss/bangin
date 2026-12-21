@@ -256,14 +256,24 @@ pub fn run_migrations(conn: &Connection) -> AppResult<()> {
             )
             .optional()?;
 
-        let checksum = sha256_hex(sql.as_bytes());
+        let normalized_sql = sql.replace("\r\n", "\n");
+        let checksum = sha256_hex(normalized_sql.as_bytes());
+        let legacy_crlf_checksum = sha256_hex(normalized_sql.replace('\n', "\r\n").as_bytes());
         if let Some(prev_checksum) = existing {
-            if prev_checksum != checksum {
-                return Err(AppError::Migration(format!(
-                    "Migration {version} checksum mismatch"
-                )));
+            if prev_checksum == checksum {
+                continue;
             }
-            continue;
+            if prev_checksum == legacy_crlf_checksum {
+                // Canonicalize CRLF checksums created on Windows autocrlf checkouts to LF
+                conn.execute(
+                    "UPDATE schema_migrations SET checksum_sha256 = ?1 WHERE version = ?2",
+                    params![checksum, version],
+                )?;
+                continue;
+            }
+            return Err(AppError::Migration(format!(
+                "Migration {version} checksum mismatch"
+            )));
         }
 
         if disable_fk {
