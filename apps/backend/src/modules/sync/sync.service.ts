@@ -16,6 +16,7 @@ import {
 } from '@bangin/shared-contracts';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { canonicalJson, newUuid, sha256Hex } from '../../common/utils/crypto.js';
+import { resolveLatestAppUpdate } from '../../common/utils/app-updates.js';
 import type { AuthenticatedDevice } from '../../common/types.js';
 import { DatabaseService } from '../../db/database.service.js';
 import {
@@ -1020,11 +1021,12 @@ export class SyncService {
       }
     }
 
-    const [latestUpdate] = await this.dbService.db
+    const [dbLatestUpdate] = await this.dbService.db
       .select()
       .from(applicationUpdates)
       .orderBy(desc(applicationUpdates.publishedAt))
       .limit(1);
+    const latestUpdate = await resolveLatestAppUpdate(dbLatestUpdate ?? null);
 
     return {
       serverTime: new Date().toISOString(),

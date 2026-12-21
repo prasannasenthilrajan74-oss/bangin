@@ -41,6 +41,7 @@ const envSchema = z.object({
   RESEND_FROM_EMAIL: z.string().default("Bangin' Admin <onboarding@resend.dev>"),
   ADMIN_RECOVERY_EMAIL: z.string().optional(),
   DB_STORAGE_QUOTA_MB: z.coerce.number().int().positive().default(512),
+  GITHUB_RELEASES_REPO: z.string().default('prasannasenthilrajan74-oss/bangin'),
   FEATURE_CUSTOMER_LOYALTY: z
     .string()
     .transform((v) => v === 'true')

@@ -1,5 +1,6 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { desc } from 'drizzle-orm';
+import { resolveLatestAppUpdate } from './common/utils/app-updates.js';
 import { DatabaseService } from './db/database.service.js';
 import { applicationUpdates } from './db/schema.js';
 
@@ -19,10 +20,11 @@ export class HealthController {
   /**
    * Read-only public release metadata so desktop POS terminals can check for
    * app updates automatically even before login or full enrollment sync.
+   * Falls back to (or picks newer from) the repository's GitHub Releases latest.json.
    */
   @Get('updates/latest')
   async latestUpdate() {
-    const [latest] = await this.dbService.db
+    const [dbLatest] = await this.dbService.db
       .select({
         version: applicationUpdates.version,
         downloadUrl: applicationUpdates.downloadUrl,
@@ -35,6 +37,6 @@ export class HealthController {
       .from(applicationUpdates)
       .orderBy(desc(applicationUpdates.publishedAt))
       .limit(1);
-    return latest ?? null;
+    return resolveLatestAppUpdate(dbLatest ?? null);
   }
 }

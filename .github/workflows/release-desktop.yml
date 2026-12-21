@@ -1,0 +1,118 @@
+name: Release Desktop POS
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: 'Release notes shown inside the POS updater'
+        required: false
+        default: ''
+      is_mandatory:
+        description: 'Mark update as mandatory'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: 'apps/desktop/src-tauri -> target'
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared contracts
+        run: pnpm build:shared
+
+      - name: Build Windows Tauri installer
+        run: pnpm build:desktop
+
+      - name: Prepare installer & latest.json manifest
+        shell: pwsh
+        env:
+          INPUT_RELEASE_NOTES: ${{ github.event.inputs.release_notes }}
+          INPUT_IS_MANDATORY: ${{ github.event.inputs.is_mandatory }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tauriConf = Get-Content -Raw 'apps/desktop/src-tauri/tauri.conf.json' | ConvertFrom-Json
+          $version = $tauriConf.version
+          $tag = "v$version"
+
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
+            throw "Git tag ($env:GITHUB_REF_NAME) does not match tauri.conf.json version ($tag)."
+          }
+
+          $exe = Get-ChildItem -Path 'apps/desktop/src-tauri/target/release/bundle/nsis' -Filter '*x64-setup.exe' | Select-Object -First 1
+          if (-not $exe) {
+            throw 'NSIS x64-setup.exe installer was not produced.'
+          }
+
+          New-Item -ItemType Directory -Force -Path 'release-assets' | Out-Null
+          $assetName = "Bangin-POS-$version-x64-setup.exe"
+          $assetPath = Join-Path 'release-assets' $assetName
+          Copy-Item -Path $exe.FullName -Destination $assetPath -Force
+
+          $sha256 = (Get-FileHash -Algorithm SHA256 $assetPath).Hash.ToLower()
+          $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$assetName"
+          $notes = if ($env:INPUT_RELEASE_NOTES) { $env:INPUT_RELEASE_NOTES } else { "Bangin' POS $tag automated release." }
+          $isMandatory = ($env:INPUT_IS_MANDATORY -eq 'true')
+
+          $manifest = [ordered]@{
+            version      = $version
+            downloadUrl  = $downloadUrl
+            sha256       = $sha256
+            signature    = "github-actions-$tag"
+            releaseNotes = $notes
+            isMandatory  = $isMandatory
+            publishedAt  = (Get-Date).ToUniversalTime().ToString('o')
+          }
+          $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path 'release-assets/latest.json' -Encoding UTF8
+
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ASSET_PATH=$assetPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Prepared $assetName ($sha256)"
+
+      - name: Publish GitHub Release with installer and latest.json
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exists = $false
+          gh release view $env:RELEASE_TAG 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) { $exists = $true }
+
+          if ($exists) {
+            gh release upload $env:RELEASE_TAG $env:ASSET_PATH 'release-assets/latest.json' --clobber
+          } else {
+            gh release create $env:RELEASE_TAG $env:ASSET_PATH 'release-assets/latest.json' `
+              --title "Bangin' POS $env:RELEASE_TAG" `
+              --generate-notes
+          }
