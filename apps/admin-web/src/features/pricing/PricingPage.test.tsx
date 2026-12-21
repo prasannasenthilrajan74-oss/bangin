@@ -100,8 +100,8 @@ describe('PricingPage', () => {
     });
 
     const badges = screen.getAllByTestId('price-ack-badge');
-    expect(badges[0].textContent).toContain('PENDING_SHOP_SYNC');
-    expect(badges[1].textContent).toContain('ACKNOWLEDGED_ALL');
+    expect(badges[0].textContent).toContain('Pending sync');
+    expect(badges[1].textContent).toContain('Synced to all');
     expect(screen.getByText('₹180.00')).toBeTruthy();
     expect(screen.getByText('₹200.00')).toBeTruthy();
   });

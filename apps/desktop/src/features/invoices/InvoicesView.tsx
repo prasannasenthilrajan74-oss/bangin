@@ -64,6 +64,7 @@ export function InvoicesView({
   // Reprint preview modal
   const [reprintData, setReprintData] = useState<{
     title: string;
+    docType: 'BILL' | 'INVOICE';
     widthMm: 58 | 80;
     text: string;
   } | null>(null);
@@ -136,13 +137,15 @@ export function InvoicesView({
   const handleReprint = async (
     invoiceId: string,
     invoiceNumber: string,
-    widthMm: 58 | 80,
+    docType: 'BILL' | 'INVOICE',
   ) => {
     setError(null);
+    const widthMm: 58 | 80 = deviceConfig.printerWidthMm === 58 ? 58 : 80;
     try {
-      const res = await ipc.reprintReceipt({ invoiceId, widthMm });
+      const res = await ipc.reprintReceipt({ invoiceId, widthMm, docType });
       setReprintData({
-        title: `Reprint ${invoiceNumber} (${widthMm}mm)`,
+        title: `${docType === 'BILL' ? 'Customer Bill' : 'Tax Invoice'} — ${invoiceNumber}`,
+        docType,
         widthMm,
         text: res.receiptText,
       });
@@ -641,13 +644,13 @@ export function InvoicesView({
                     void handleReprint(
                       selectedDetail.invoice.id,
                       selectedDetail.invoice.invoiceNumber,
-                      58,
+                      'BILL',
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#46536A] bg-[#252F43] px-3.5 py-2 text-xs font-bold text-[#F2F5FC] transition hover:bg-[#293750]"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#46536A] bg-[#252F43] px-3.5 py-2 text-xs font-bold text-[#F2F5FC] transition hover:bg-[#293750]"
                 >
                   <Printer className="h-3.5 w-3.5" />
-                  Reprint 58mm
+                  Customer Bill
                 </button>
                 <button
                   type="button"
@@ -655,13 +658,13 @@ export function InvoicesView({
                     void handleReprint(
                       selectedDetail.invoice.id,
                       selectedDetail.invoice.invoiceNumber,
-                      80,
+                      'INVOICE',
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#46536A] bg-[#252F43] px-3.5 py-2 text-xs font-bold text-[#F2F5FC] transition hover:bg-[#293750]"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E7BB58]/40 bg-[#E7BB58]/15 px-3.5 py-2 text-xs font-bold text-[#E7BB58] transition hover:bg-[#E7BB58]/25"
                 >
-                  <Printer className="h-3.5 w-3.5" />
-                  Reprint 80mm
+                  <FileText className="h-3.5 w-3.5" />
+                  Tax Invoice
                 </button>
               </div>
 
@@ -870,7 +873,8 @@ export function InvoicesView({
           title={reprintData.title}
           receiptText58={reprintData.text}
           receiptText80={reprintData.text}
-          defaultWidthMm={deviceConfig.printerWidthMm}
+          defaultWidthMm={reprintData.widthMm}
+          defaultDocType={reprintData.docType}
           onClose={() => setReprintData(null)}
         />
       )}

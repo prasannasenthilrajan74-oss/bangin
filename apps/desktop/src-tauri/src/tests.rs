@@ -620,6 +620,38 @@ fn test_auth_argon2_lockout_dpapi_and_rbac_boundaries() {
         })
         .expect("count login failed");
     assert!(failed_audit_count >= 5);
+
+    // 6. Verify ADMIN cannot sign in on the POS terminal via pos_login_impl
+    auth::logout(&state.db, None).expect("logout before pos login check");
+    let admin_block =
+        crate::commands::pos_login_impl(&state.db, "admin", "AdminPass@123").unwrap_err();
+    assert!(matches!(admin_block, AppError::Forbidden(_)));
+    let blocked_audit: i64 = state
+        .db
+        .with_conn(|conn| {
+            Ok(conn.query_row(
+                "SELECT COUNT(*) FROM audit_logs WHERE action = 'POS_ADMIN_LOGIN_BLOCKED'",
+                [],
+                |r| r.get(0),
+            )?)
+        })
+        .expect("blocked audit");
+    assert_eq!(blocked_audit, 1);
+
+    // Clear failed attempts so valid cashier login works on POS terminal
+    state
+        .db
+        .with_immediate_tx(|tx| {
+            tx.execute(
+                "UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE username = 'cashier1'",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let ok_cashier = crate::commands::pos_login_impl(&state.db, "cashier1", "CashierPass@123")
+        .expect("cashier pos login succeeds");
+    assert_eq!(ok_cashier.role, "CASHIER");
 }
 
 #[test]
@@ -790,21 +822,40 @@ fn test_billing_split_payments_pending_upi_and_58_80mm_receipts() {
         "CONFIRMED"
     );
 
-    // Check 58mm & 80mm receipt output
+    // Check 58mm & 80mm separate Customer Bill and GST Tax Invoice outputs
+    assert!(split_res.bill_text_58.contains("CUSTOMER BILL"));
+    assert!(!split_res.bill_text_58.contains("TAX INVOICE"));
+    assert!(!split_res.bill_text_58.contains("HSN:"));
+    assert!(split_res.bill_text_80.contains("TOTAL (Incl. GST)"));
+    assert!(split_res.bill_text_80.contains("IST"));
+
+    assert!(split_res.invoice_text_58.contains("TAX INVOICE"));
+    assert!(split_res.invoice_text_58.contains("GST SUMMARY"));
+    assert!(split_res.invoice_text_58.contains("HSN:"));
+    assert!(split_res.invoice_text_80.contains("IST"));
+
     assert!(split_res.receipt_text_58.contains("S1/2627/000001"));
     assert!(split_res.receipt_text_58.contains("UPI (Box Confirmed)"));
     assert!(split_res.receipt_text_58.contains("33AABCB1234F1Z5"));
     assert!(split_res.receipt_text_80.contains("GRAND TOTAL:"));
-    for line in split_res.receipt_text_58.lines() {
+    for line in split_res
+        .receipt_text_58
+        .lines()
+        .chain(split_res.bill_text_58.lines())
+    {
         assert!(
             line.chars().count() <= 32,
-            "58mm receipt line exceeded 32 cols: '{line}'"
+            "58mm receipt/bill line exceeded 32 cols: '{line}'"
         );
     }
-    for line in split_res.receipt_text_80.lines() {
+    for line in split_res
+        .receipt_text_80
+        .lines()
+        .chain(split_res.bill_text_80.lines())
+    {
         assert!(
             line.chars().count() <= 48,
-            "80mm receipt line exceeded 48 cols: '{line}'"
+            "80mm receipt/bill line exceeded 48 cols: '{line}'"
         );
     }
 
@@ -875,7 +926,22 @@ fn test_billing_split_payments_pending_upi_and_58_80mm_receipts() {
     assert_eq!(preview_after.upi_collections_paise, 55_000);
     assert_eq!(preview_after.expected_cash_paise, 120_000);
 
-    // 5. Reprint receipt logs RECEIPT_REPRINT to audit_logs & sync_events
+    // 5. Reprint Customer Bill & Tax Invoice log RECEIPT_REPRINT to audit_logs & sync_events
+    let reprint_bill = reprint_receipt_impl(
+        &state.db,
+        &state.sync,
+        &state.printer_out_dir,
+        ReprintReceiptInput {
+            invoice_id: split_res.invoice.invoice.id.clone(),
+            width_mm: Some(58),
+            doc_type: Some("BILL".into()),
+        },
+    )
+    .expect("reprint bill");
+    assert!(reprint_bill.printed);
+    assert!(reprint_bill.receipt_text.contains("CUSTOMER BILL"));
+    assert!(reprint_bill.receipt_text.contains("DUPLICATE COPY"));
+
     let reprint = reprint_receipt_impl(
         &state.db,
         &state.sync,
@@ -883,10 +949,12 @@ fn test_billing_split_payments_pending_upi_and_58_80mm_receipts() {
         ReprintReceiptInput {
             invoice_id: split_res.invoice.invoice.id.clone(),
             width_mm: Some(58),
+            doc_type: Some("INVOICE".into()),
         },
     )
-    .expect("reprint");
+    .expect("reprint invoice");
     assert!(reprint.printed);
+    assert!(reprint.receipt_text.contains("TAX INVOICE"));
     assert!(reprint.receipt_text.contains("REPRINT"));
 
     let reprint_audits: i64 = state
@@ -899,7 +967,7 @@ fn test_billing_split_payments_pending_upi_and_58_80mm_receipts() {
             )?)
         })
         .expect("reprint audits");
-    assert_eq!(reprint_audits, 1);
+    assert_eq!(reprint_audits, 2);
 
     // 6. ESC/POS bytes verification (starts with ESC @ [0x1B, 0x40])
     let rdata = state

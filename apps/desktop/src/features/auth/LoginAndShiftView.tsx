@@ -89,7 +89,9 @@ export function LoginView({
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           <div className="flex items-center gap-2 rounded-lg border border-[#344158] bg-[#202B40] px-3 py-2 text-xs text-[#B8C4D9]">
             <Lock className="h-4 w-4 shrink-0 text-[#E7BB58]" />
-            <span>Offline-first authentication verified locally against encrypted credentials.</span>
+            <span>
+              Cashier accounts only. Administrators use the Web Admin Portal for management.
+            </span>
           </div>
 
           {error && (
@@ -105,7 +107,7 @@ export function LoginView({
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter cashier or admin username"
+              placeholder="Enter cashier username"
               autoFocus
               className="mt-1.5 w-full rounded-xl border border-[#46536A] bg-[#293750] px-3.5 py-3 text-base font-medium text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
             />

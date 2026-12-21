@@ -124,6 +124,10 @@ export function BillingView({
     title: string;
     text58: string;
     text80: string;
+    billText58: string;
+    billText80: string;
+    invoiceText58: string;
+    invoiceText80: string;
   } | null>(null);
 
   const [savingWaiting, setSavingWaiting] = useState(false);
@@ -431,9 +435,13 @@ export function BillingView({
       setPaymentModalOpen(false);
       resetCart();
       setReceiptPreview({
-        title: `Invoice ${result.invoice.invoice.invoiceNumber} — ${result.invoice.invoice.status}`,
+        title: `Order ${result.invoice.invoice.invoiceNumber} — ${result.invoice.invoice.status}`,
         text58: result.receiptText58,
         text80: result.receiptText80,
+        billText58: result.billText58,
+        billText80: result.billText80,
+        invoiceText58: result.invoiceText58,
+        invoiceText80: result.invoiceText80,
       });
       onOrderOrInvoiceCommitted();
     } catch (err) {
@@ -1051,14 +1059,19 @@ export function BillingView({
         onSubmitPayments={handleIssueInvoice}
       />
 
-      {/* Printable 58mm / 80mm Receipt Preview */}
+      {/* Printable Customer Bill / GST Tax Invoice Preview (58mm & 80mm) */}
       {receiptPreview && (
         <ReceiptModal
           open={Boolean(receiptPreview)}
           title={receiptPreview.title}
           receiptText58={receiptPreview.text58}
           receiptText80={receiptPreview.text80}
+          billText58={receiptPreview.billText58}
+          billText80={receiptPreview.billText80}
+          invoiceText58={receiptPreview.invoiceText58}
+          invoiceText80={receiptPreview.invoiceText80}
           defaultWidthMm={deviceConfig.printerWidthMm}
+          defaultDocType="BILL"
           onClose={() => setReceiptPreview(null)}
         />
       )}

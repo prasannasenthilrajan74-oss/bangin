@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, gte, lte } from 'drizzle-orm';
 import { newUuid } from '../../common/utils/crypto.js';
+import { getEnv } from '../../config/env.js';
 import { DatabaseService, type AppDb } from '../../db/database.service.js';
 import { auditLogs } from '../../db/schema.js';
 
@@ -64,5 +65,57 @@ export class AuditService {
       .where(and(...conditions))
       .orderBy(desc(auditLogs.occurredAt))
       .limit(Math.min(filters.limit ?? 200, 1000));
+  }
+
+  async getDbStorageSummary() {
+    const env = getEnv();
+    const quotaBytes = env.DB_STORAGE_QUOTA_MB * 1024 * 1024;
+    const sizeRes = await this.dbService.raw.query<{ used_bytes: string | number }>(
+      'SELECT pg_database_size(current_database())::bigint AS used_bytes',
+    );
+    const usedBytes = Math.max(0, Number(sizeRes.rows[0]?.used_bytes ?? 0));
+    const freeBytes = Math.max(0, quotaBytes - usedBytes);
+    const usedPercent = Math.min(100, Number(((usedBytes / quotaBytes) * 100).toFixed(2)));
+
+    const trackedTables = [
+      'invoices',
+      'orders',
+      'payments',
+      'audit_logs',
+      'sync_events',
+      'products',
+      'users',
+      'expenses',
+      'stock_movements',
+    ];
+
+    const topTables: Array<{ name: string; sizeBytes: number; rowCount: number }> = [];
+    for (const tbl of trackedTables) {
+      try {
+        const res = await this.dbService.raw.query<{ size_bytes: string | number; row_count: string | number }>(
+          `SELECT pg_total_relation_size('${tbl}')::bigint AS size_bytes,
+                  (SELECT COUNT(*)::bigint FROM ${tbl}) AS row_count`,
+        );
+        topTables.push({
+          name: tbl,
+          sizeBytes: Number(res.rows[0]?.size_bytes ?? 0),
+          rowCount: Number(res.rows[0]?.row_count ?? 0),
+        });
+      } catch {
+        // Skip table if not present in environment
+      }
+    }
+
+    topTables.sort((a, b) => b.sizeBytes - a.sizeBytes);
+
+    return {
+      planLabel: `Neon Free Tier (${env.DB_STORAGE_QUOTA_MB} MB)`,
+      usedBytes,
+      freeBytes,
+      quotaBytes,
+      usedPercent,
+      checkedAt: new Date().toISOString(),
+      topTables: topTables.slice(0, 6),
+    };
   }
 }

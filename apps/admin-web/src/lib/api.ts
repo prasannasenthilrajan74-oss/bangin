@@ -13,6 +13,7 @@ import type {
   CustomerRecord,
   DailyClosingRecord,
   DashboardOverviewResponse,
+  DbStorageSummary,
   DeviceRecord,
   EmployeeActivityResponse,
   EmployeeRecord,
@@ -595,6 +596,9 @@ export const api = {
       limit?: number;
     }) {
       return apiRequest<AuditLogRecord[]>(`/audits${buildQuery(params)}`);
+    },
+    dbStorage() {
+      return apiRequest<DbStorageSummary>('/audits/db-storage');
     },
   },
 

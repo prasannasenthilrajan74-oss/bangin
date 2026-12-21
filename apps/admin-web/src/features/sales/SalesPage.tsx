@@ -20,6 +20,39 @@ import type {
   SalesBreakdownsResponse,
 } from '../../lib/types';
 
+function formatStatusLabel(status: string): string {
+  switch (status) {
+    case 'WAITING':
+      return 'Waiting';
+    case 'PAID':
+      return 'Paid';
+    case 'COMPLETED':
+      return 'Completed';
+    case 'CANCELLED':
+      return 'Cancelled';
+    case 'REFUNDED':
+      return 'Refunded';
+    case 'CONFIRMED':
+      return 'Confirmed';
+    case 'PENDING':
+      return 'Pending';
+    default:
+      return status;
+  }
+}
+
+function formatPaymentMethod(method: string): string {
+  if (method === 'CASH') return 'Cash';
+  if (method === 'UPI') return 'UPI';
+  return method;
+}
+
+function formatSupplyType(supply: string): string {
+  if (supply === 'INTRA_STATE') return 'Intra-state (CGST + SGST)';
+  if (supply === 'INTER_STATE') return 'Inter-state (IGST)';
+  return supply;
+}
+
 export function SalesPage() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
@@ -63,8 +96,8 @@ export function SalesPage() {
   const loadSales = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const fromIso = from ? `${from}T00:00:00.000Z` : undefined;
-    const toIso = to ? `${to}T23:59:59.999Z` : undefined;
+    const fromIso = from ? `${from}T00:00:00+05:30` : undefined;
+    const toIso = to ? `${to}T23:59:59.999+05:30` : undefined;
 
     try {
       const [invList, bd, dash, emps, closingRes] = await Promise.all([
@@ -117,8 +150,8 @@ export function SalesPage() {
     try {
       await api.sales.exportReport({
         format,
-        from: from ? `${from}T00:00:00.000Z` : undefined,
-        to: to ? `${to}T23:59:59.999Z` : undefined,
+        from: from ? `${from}T00:00:00+05:30` : undefined,
+        to: to ? `${to}T23:59:59.999+05:30` : undefined,
       });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : `Failed to export ${format.toUpperCase()}.`);
@@ -367,12 +400,12 @@ export function SalesPage() {
               aria-label="Filter by invoice status"
               className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
             >
-              <option value="">All Statuses</option>
-              <option value="WAITING">WAITING</option>
-              <option value="PAID">PAID</option>
-              <option value="COMPLETED">COMPLETED</option>
-              <option value="REFUNDED">REFUNDED</option>
-              <option value="CANCELLED">CANCELLED</option>
+              <option value="">All statuses</option>
+              <option value="WAITING">Waiting</option>
+              <option value="PAID">Paid</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="REFUNDED">Refunded</option>
+              <option value="CANCELLED">Cancelled</option>
             </select>
 
             <select
@@ -610,11 +643,13 @@ export function SalesPage() {
                           <td className="px-4 py-3 text-xs text-[#B8C4D9]">{inv.cashierName}</td>
                           <td className="px-4 py-3 text-xs text-[#B8C4D9]">
                             {inv.payments.length > 0
-                              ? inv.payments.map((p) => p.paymentMethod).join(' + ')
+                              ? inv.payments.map((p) => formatPaymentMethod(p.paymentMethod)).join(' + ')
                               : '—'}
                           </td>
                           <td className="px-4 py-3">
-                            <StatusPill tone={invoiceStatusTone(inv.status)}>{inv.status}</StatusPill>
+                            <StatusPill tone={invoiceStatusTone(inv.status)}>
+                              {formatStatusLabel(inv.status)}
+                            </StatusPill>
                           </td>
                           <td className="px-4 py-3 text-right text-xs text-[#B8C4D9]">
                             <MoneyText paise={inv.taxablePaise} />
@@ -669,10 +704,10 @@ export function SalesPage() {
                 <div className="text-xs text-[#8295C1]">Status &amp; Supply Type</div>
                 <div className="mt-1 flex items-center gap-2">
                   <StatusPill tone={invoiceStatusTone(invoiceDetail.invoice.status)}>
-                    {invoiceDetail.invoice.status}
+                    {formatStatusLabel(invoiceDetail.invoice.status)}
                   </StatusPill>
                   <span className="text-xs font-medium text-[#B8C4D9]">
-                    {invoiceDetail.invoice.supplyType}
+                    {formatSupplyType(invoiceDetail.invoice.supplyType)}
                   </span>
                 </div>
               </div>
@@ -807,11 +842,13 @@ export function SalesPage() {
                     className="flex items-center justify-between rounded-lg border border-[#344158] bg-[#202B40] px-3 py-2 text-xs"
                   >
                     <div>
-                      <span className="font-semibold text-[#F2F5FC]">{p.paymentMethod}</span>{' '}
+                      <span className="font-semibold text-[#F2F5FC]">
+                        {formatPaymentMethod(p.paymentMethod)}
+                      </span>{' '}
                       <StatusPill
                         tone={p.manualConfirmationStatus === 'CONFIRMED' ? 'emerald' : 'amber'}
                       >
-                        {p.manualConfirmationStatus}
+                        {formatStatusLabel(p.manualConfirmationStatus)}
                       </StatusPill>
                       {p.referenceNote && (
                         <div className="mt-0.5 text-[11px] text-[#8295C1]">

@@ -19,9 +19,21 @@ function toYmdString(value: Date | string): string {
 
 function parseRangeDate(value: string, endOfDay: boolean): Date {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return new Date(`${value}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`);
+    return new Date(`${value}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}+05:30`);
   }
   return new Date(value);
+}
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function toIstYmd(value: Date | string): string {
+  const dt = toDateObj(value);
+  return new Date(dt.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function getIstHour(value: Date | string): number {
+  const dt = toDateObj(value);
+  return new Date(dt.getTime() + IST_OFFSET_MS).getUTCHours();
 }
 import { newUuid } from '../../common/utils/crypto.js';
 import { DatabaseService } from '../../db/database.service.js';
@@ -52,12 +64,14 @@ export class SalesService {
 
   async getDashboardOverview(branchId: string, fromDate?: string, toDate?: string) {
     const now = new Date();
-    const startOfToday = new Date(now);
-    startOfToday.setUTCHours(0, 0, 0, 0);
+    const todayIstYmd = toIstYmd(now);
+    const [yr, mo, dy] = todayIstYmd.split('-').map(Number);
+    const startOfToday = new Date(`${todayIstYmd}T00:00:00.000+05:30`);
     const startOfYesterday = new Date(startOfToday.getTime() - 86400000);
     const startOfWeek = new Date(startOfToday.getTime() - 6 * 86400000);
-    const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-    const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+    const startOfMonth = new Date(`${yr}-${String(mo).padStart(2, '0')}-01T00:00:00.000+05:30`);
+    const startOfYear = new Date(`${yr}-01-01T00:00:00.000+05:30`);
+    void dy;
 
     const allInvoices = await this.dbService.db
       .select()
@@ -162,7 +176,7 @@ export class SalesService {
       peakHoursMap.set(h, { hour: h, invoices: 0, salesPaise: 0 });
     }
     for (const inv of rangedInvoices) {
-      const hour = new Date(inv.issuedAt).getHours();
+      const hour = getIstHour(inv.issuedAt);
       const bucket = peakHoursMap.get(hour)!;
       bucket.invoices += 1;
       bucket.salesPaise += Number(inv.grandTotalPaise);
@@ -170,7 +184,7 @@ export class SalesService {
 
     const dailyTrendMap = new Map<string, { date: string; salesPaise: number; invoices: number }>();
     for (const inv of rangedInvoices) {
-      const day = new Date(inv.issuedAt).toISOString().slice(0, 10);
+      const day = toIstYmd(inv.issuedAt);
       const bucket = dailyTrendMap.get(day) ?? { date: day, salesPaise: 0, invoices: 0 };
       bucket.salesPaise += Number(inv.grandTotalPaise);
       bucket.invoices += 1;
@@ -188,8 +202,8 @@ export class SalesService {
       .select()
       .from(expenses)
       .where(eq(expenses.branchId, branchId));
-    const startDayStr = filterRangeStart.toISOString().slice(0, 10);
-    const endDayStr = filterRangeEnd.toISOString().slice(0, 10);
+    const startDayStr = toIstYmd(filterRangeStart);
+    const endDayStr = toIstYmd(filterRangeEnd);
     const rangedExpenses = allExpenses.filter((e) => {
       const expDay = toYmdString(e.expenseDate);
       return expDay >= startDayStr && expDay <= endDayStr;

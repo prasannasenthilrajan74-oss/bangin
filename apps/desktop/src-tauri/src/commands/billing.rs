@@ -18,7 +18,7 @@ use crate::domain::money::{
 };
 use crate::error::{AppError, AppResult};
 use crate::printer::{
-    dispatch_print_job, generate_receipt, PaperWidth,
+    dispatch_print_job, generate_customer_bill, generate_tax_invoice, PaperWidth,
     PrinterMode, ReceiptAddonLine, ReceiptData, ReceiptItemData, ReceiptPaymentData,
 };
 use crate::sync::SyncEngine;
@@ -1423,13 +1423,15 @@ pub fn issue_invoice_and_record_payments_impl(
         Ok((d, r))
     })?;
 
-    let job_58 = generate_receipt(&receipt_data, PaperWidth::Mm58);
-    let job_80 = generate_receipt(&receipt_data, PaperWidth::Mm80);
+    let bill_58 = generate_customer_bill(&receipt_data, PaperWidth::Mm58);
+    let bill_80 = generate_customer_bill(&receipt_data, PaperWidth::Mm80);
+    let inv_58 = generate_tax_invoice(&receipt_data, PaperWidth::Mm58);
+    let inv_80 = generate_tax_invoice(&receipt_data, PaperWidth::Mm80);
 
     let active_job = if printer_width == PaperWidth::Mm58 {
-        &job_58
+        &bill_58
     } else {
-        &job_80
+        &bill_80
     };
     let _ = dispatch_print_job(
         printer_mode,
@@ -1441,8 +1443,12 @@ pub fn issue_invoice_and_record_payments_impl(
 
     Ok(IssueInvoiceResponse {
         invoice: detail,
-        receipt_text_58: job_58.text,
-        receipt_text_80: job_80.text,
+        receipt_text_58: inv_58.text.clone(),
+        receipt_text_80: inv_80.text.clone(),
+        bill_text_58: bill_58.text,
+        bill_text_80: bill_80.text,
+        invoice_text_58: inv_58.text,
+        invoice_text_80: inv_80.text,
     })
 }
 
@@ -2010,12 +2016,22 @@ pub fn reprint_receipt_impl(
 
     sync.notify_new_events();
 
-    let job = generate_receipt(&receipt_data, width);
+    let is_bill = input
+        .doc_type
+        .as_deref()
+        .map(|s| s.trim().eq_ignore_ascii_case("BILL"))
+        .unwrap_or(false);
+    let job = if is_bill {
+        generate_customer_bill(&receipt_data, width)
+    } else {
+        generate_tax_invoice(&receipt_data, width)
+    };
+    let suffix = if is_bill { "bill" } else { "invoice" };
     let dispatch = dispatch_print_job(
         mode,
         &printer_name,
         printer_out_dir,
-        &format!("{}_reprint", receipt_data.invoice_number),
+        &format!("{}_{suffix}_reprint", receipt_data.invoice_number),
         &job,
     )?;
 

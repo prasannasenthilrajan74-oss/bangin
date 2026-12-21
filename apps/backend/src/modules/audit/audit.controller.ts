@@ -11,6 +11,12 @@ import { AuditService } from './audit.service.js';
 export class AuditController {
   constructor(@Inject(AuditService) private readonly auditService: AuditService) {}
 
+  @Get('db-storage')
+  @Permissions(PermissionCode.AUDIT_READ)
+  dbStorage() {
+    return this.auditService.getDbStorageSummary();
+  }
+
   @Get()
   @Permissions(PermissionCode.AUDIT_READ)
   async list(

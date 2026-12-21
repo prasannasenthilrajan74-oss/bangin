@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { RemoteCommandType } from '@bangin/shared-contracts';
 import {
+  ChevronDown,
   Copy,
   KeyRound,
   MonitorSmartphone,
   RefreshCw,
   Send,
+  Settings2,
   ShieldOff,
+  Sparkles,
 } from 'lucide-react';
 import { EmptyState, ErrorAlert, LoadingState, PageHeader } from '../../components/DataState';
 import { Modal } from '../../components/Modal';
@@ -19,11 +22,68 @@ import { api, ApiError } from '../../lib/api';
 import { formatDateTime, formatRelativeSyncAge } from '../../lib/format';
 import type { DeviceRecord, EnrollmentCodeResponse } from '../../lib/types';
 
+function commandLabel(commandType: string): string {
+  switch (commandType) {
+    case 'MENU_SYNC':
+      return 'Menu sync';
+    case 'PRICE_SYNC':
+      return 'Price sync';
+    case 'CONFIG_UPDATE':
+      return 'Settings push';
+    case 'APP_UPDATE_NOTIFY':
+      return 'App update notice';
+    case 'DEACTIVATE_USER':
+      return 'Disable staff login';
+    case 'REVOKE_DEVICE':
+      return 'Revoke terminal';
+    default:
+      return commandType
+        .toLowerCase()
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+}
+
+function commandStatusMeta(status: string): { label: string; dot: string; text: string } {
+  switch (status) {
+    case 'ACKNOWLEDGED':
+      return { label: 'Received', dot: 'bg-emerald-400', text: 'text-emerald-300' };
+    case 'FAILED':
+      return { label: 'Failed', dot: 'bg-rose-400', text: 'text-rose-300' };
+    case 'SENT':
+    case 'DELIVERED':
+      return { label: 'Sent', dot: 'bg-sky-400', text: 'text-sky-300' };
+    case 'PENDING':
+      return { label: 'Pending', dot: 'bg-[#E7BB58]', text: 'text-[#E7BB58]' };
+    default:
+      return {
+        label: status
+          .toLowerCase()
+          .replace(/_/g, ' ')
+          .replace(/\b\w/g, (ch) => ch.toUpperCase()),
+        dot: 'bg-[#8295C1]',
+        text: 'text-[#B8C4D9]',
+      };
+  }
+}
+
+function deviceStatusLabel(status: string): string {
+  if (status === 'ACTIVE') return 'Active';
+  if (status === 'PENDING') return 'Pending';
+  if (status === 'REVOKED' || status === 'DEACTIVATED') return 'Revoked';
+  return status
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 export function DevicesPage() {
   const [devices, setDevices] = useState<DeviceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [openMenuDeviceId, setOpenMenuDeviceId] = useState<string | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Generate enrollment code modal
   const [enrollOpen, setEnrollOpen] = useState(false);
@@ -51,7 +111,7 @@ export function DevicesPage() {
       const list = await api.devices.list();
       setDevices(list);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load POS devices.');
+      setError(err instanceof ApiError ? err.message : 'Failed to load POS terminals.');
     } finally {
       setLoading(false);
     }
@@ -60,6 +120,27 @@ export function DevicesPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!openMenuDeviceId) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setOpenMenuDeviceId(null);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenuDeviceId(null);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [openMenuDeviceId]);
 
   async function handleGenerateCode(e: FormEvent) {
     e.preventDefault();
@@ -89,32 +170,39 @@ export function DevicesPage() {
         commandType: cmdType,
         payload: {
           triggeredByAdmin: true,
-          notes: cmdNote.trim() || `Admin initiated ${cmdType}`,
+          notes: cmdNote.trim() || `Admin initiated ${commandLabel(cmdType)}`,
           issuedAt: new Date().toISOString(),
         },
       });
-      setNotice(`Queued ${cmdType} command for ${cmdTarget.deviceName} (${cmdTarget.deviceCode}).`);
+      setNotice(
+        `Queued ${commandLabel(cmdType).toLowerCase()} for ${cmdTarget.deviceName}.`,
+      );
       setCmdTarget(null);
       setCmdNote('');
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to send remote command.');
+      setError(err instanceof ApiError ? err.message : 'Failed to queue remote command.');
     } finally {
       setSendingCmd(false);
     }
   }
 
   async function handleQuickCommand(dev: DeviceRecord, commandType: RemoteCommandType) {
+    setOpenMenuDeviceId(null);
     setError(null);
     try {
       await api.devices.sendCommand(dev.id, {
         commandType,
         payload: { triggeredByAdmin: true, issuedAt: new Date().toISOString() },
       });
-      setNotice(`Queued ${commandType} for ${dev.deviceName}.`);
+      setNotice(`Queued ${commandLabel(commandType).toLowerCase()} for ${dev.deviceName}.`);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : `Failed to send ${commandType}.`);
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : `Failed to queue ${commandLabel(commandType).toLowerCase()}.`,
+      );
     }
   }
 
@@ -125,12 +213,12 @@ export function DevicesPage() {
     setError(null);
     try {
       await api.devices.deactivate(revokeTarget.id, revokeReason.trim());
-      setNotice(`Device ${revokeTarget.deviceName} (${revokeTarget.deviceCode}) has been revoked.`);
+      setNotice(`Terminal ${revokeTarget.deviceName} has been revoked.`);
       setRevokeTarget(null);
       setRevokeReason('');
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to deactivate device.');
+      setError(err instanceof ApiError ? err.message : 'Failed to revoke terminal.');
     } finally {
       setRevoking(false);
     }
@@ -139,14 +227,14 @@ export function DevicesPage() {
   return (
     <div>
       <PageHeader
-        title="POS Devices & Terminal Enrollment"
-        description="Generate 1-time enrollment codes, monitor terminal heartbeats, backups, and menu versions, push remote commands, or revoke lost devices."
+        title="POS Terminals"
+        description="Pair billing computers, check sync health and SQLite backups, or revoke lost hardware. Menu and settings sync automatically when terminals are online."
         actions={
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => void load()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -160,17 +248,17 @@ export function DevicesPage() {
                 setEnrollError(null);
                 setEnrollOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] transition-colors hover:bg-[#ECC66E]"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              Generate Enrollment Code
+              Add Terminal
             </button>
           </div>
         }
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-300">
           {notice}
         </div>
       )}
@@ -181,11 +269,11 @@ export function DevicesPage() {
       )}
 
       {loading ? (
-        <LoadingState label="Loading enrolled POS terminals..." />
+        <LoadingState label="Loading POS terminals..." />
       ) : devices.length === 0 ? (
         <EmptyState
-          title="No POS terminals enrolled"
-          description="Generate a 1-time enrollment code and enter it into the Windows Tauri POS terminal to pair."
+          title="No POS terminals paired yet"
+          description="Generate a 1-time pairing code and enter it inside the Windows Bangin' POS app."
         />
       ) : (
         <div className="space-y-4">
@@ -197,23 +285,25 @@ export function DevicesPage() {
               failedUploadCount: dev.failedUploadCount,
               lastSyncAt: dev.lastSyncAt,
             });
+            const menuOpen = openMenuDeviceId === dev.id;
+
             return (
               <div
                 key={dev.id}
                 className="rounded-xl border border-[#344158] bg-[#1A2539] p-5"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-lg border border-[#46536A] bg-[#202B40] p-2.5 text-[#E7BB58]">
+                  <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                    <div className="shrink-0 rounded-lg border border-[#344158] bg-[#202B40] p-2.5 text-[#E7BB58]">
                       <MonitorSmartphone className="h-5 w-5" />
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base font-semibold text-[#F2F5FC]">
                           {dev.deviceName}
                         </h2>
-                        <span className="rounded border border-[#46536A] bg-[#202B40] px-2 py-0.5 font-mono text-xs font-bold text-[#B8C4D9]">
-                          Code: {dev.deviceCode}
+                        <span className="rounded border border-[#344158] bg-[#202B40] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B8C4D9]">
+                          #{dev.deviceCode}
                         </span>
                         <StatusPill
                           tone={
@@ -224,155 +314,183 @@ export function DevicesPage() {
                                 : 'rose'
                           }
                         >
-                          {dev.status}
+                          {deviceStatusLabel(dev.status)}
                         </StatusPill>
                         {dev.status === 'ACTIVE' && <SyncStatusBadge state={syncHealth} />}
                       </div>
 
-                      <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-[#8295C1] sm:grid-cols-4">
+                      <dl className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-4">
                         <div>
-                          App Version:{' '}
-                          <span className="font-mono font-semibold text-[#F2F5FC]">
+                          <dt className="text-[11px] text-[#8295C1]">App</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-[#F2F5FC]">
                             v{dev.appVersion}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          Menu Version:{' '}
-                          <span className="font-mono font-semibold text-[#F2F5FC]">
+                          <dt className="text-[11px] text-[#8295C1]">Menu</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-[#F2F5FC]">
                             v{dev.lastMenuVersion}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          Last Heartbeat:{' '}
-                          <span className="font-medium text-[#B8C4D9]">
+                          <dt className="text-[11px] text-[#8295C1]">Heartbeat</dt>
+                          <dd className="mt-0.5 font-medium text-[#B8C4D9]">
                             {formatRelativeSyncAge(dev.lastHeartbeatAt)}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          Last Sync:{' '}
-                          <span className="font-medium text-[#B8C4D9]">
+                          <dt className="text-[11px] text-[#8295C1]">Last Sync</dt>
+                          <dd className="mt-0.5 font-medium text-[#B8C4D9]">
                             {formatRelativeSyncAge(dev.lastSyncAt)}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          Pending Uploads:{' '}
-                          <span className="tabular-nums font-semibold text-[#F2F5FC]">
+                          <dt className="text-[11px] text-[#8295C1]">Pending</dt>
+                          <dd className="mt-0.5 tabular-nums font-semibold text-[#F2F5FC]">
                             {dev.pendingUploadCount}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          Failed Uploads:{' '}
-                          <span
-                            className={`tabular-nums font-semibold ${
+                          <dt className="text-[11px] text-[#8295C1]">Failed</dt>
+                          <dd
+                            className={`mt-0.5 tabular-nums font-semibold ${
                               dev.failedUploadCount > 0 ? 'text-rose-300' : 'text-[#F2F5FC]'
                             }`}
                           >
                             {dev.failedUploadCount}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          Last Backup:{' '}
-                          <span className="font-medium text-[#B8C4D9]">
+                          <dt className="text-[11px] text-[#8295C1]">Backup</dt>
+                          <dd className="mt-0.5 font-medium text-[#B8C4D9]">
                             {dev.lastBackupAt ? formatDateTime(dev.lastBackupAt) : 'None yet'}
-                          </span>
+                          </dd>
                         </div>
                         <div>
-                          SQLite Integrity:{' '}
-                          <span
-                            className={`font-semibold ${
+                          <dt className="text-[11px] text-[#8295C1]">SQLite</dt>
+                          <dd
+                            className={`mt-0.5 font-semibold ${
                               dev.dbIntegrityOk ? 'text-emerald-300' : 'text-rose-300'
                             }`}
                           >
-                            {dev.dbIntegrityOk ? 'OK' : 'CHECK FAILED'}
-                          </span>
+                            {dev.dbIntegrityOk ? 'Healthy' : 'Check required'}
+                          </dd>
                         </div>
-                      </div>
+                      </dl>
                     </div>
                   </div>
 
                   {dev.status === 'ACTIVE' && (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      ref={menuOpen ? menuContainerRef : null}
+                      className="relative flex shrink-0 items-center gap-2"
+                    >
                       <button
                         type="button"
                         onClick={() => void handleQuickCommand(dev, RemoteCommandType.MENU_SYNC)}
-                        className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
                       >
-                        MENU_SYNC
+                        <RefreshCw className="h-3.5 w-3.5 text-[#B8C4D9]" />
+                        Sync Menu
                       </button>
+
                       <button
                         type="button"
-                        onClick={() =>
-                          void handleQuickCommand(dev, RemoteCommandType.CONFIG_UPDATE)
-                        }
-                        className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                        aria-haspopup="menu"
+                        aria-expanded={menuOpen}
+                        onClick={() => setOpenMenuDeviceId(menuOpen ? null : dev.id)}
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#202B40] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
                       >
-                        CONFIG_UPDATE
+                        More
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 text-[#8295C1] transition-transform ${
+                            menuOpen ? 'rotate-180' : ''
+                          }`}
+                        />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleQuickCommand(dev, RemoteCommandType.APP_UPDATE_NOTIFY)
-                        }
-                        className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
-                      >
-                        APP_UPDATE_NOTIFY
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCmdTarget(dev);
-                          setCmdType(RemoteCommandType.MENU_SYNC);
-                          setCmdNote('');
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#46536A] bg-[#243E8C] px-2.5 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#2E4FA8]"
-                      >
-                        <Send className="h-3 w-3" />
-                        Command
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRevokeTarget(dev);
-                          setRevokeReason('');
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/25"
-                      >
-                        <ShieldOff className="h-3 w-3" />
-                        Revoke
-                      </button>
+
+                      {menuOpen && (
+                        <div
+                          role="menu"
+                          className="absolute top-full right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-xl border border-[#46536A] bg-[#1A2539] py-1 shadow-xl"
+                        >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() =>
+                              void handleQuickCommand(dev, RemoteCommandType.CONFIG_UPDATE)
+                            }
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#252F43]"
+                          >
+                            <Settings2 className="h-3.5 w-3.5 text-[#8295C1]" />
+                            Push Settings
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() =>
+                              void handleQuickCommand(dev, RemoteCommandType.APP_UPDATE_NOTIFY)
+                            }
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#252F43]"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-[#E7BB58]" />
+                            Notify App Update
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setOpenMenuDeviceId(null);
+                              setCmdTarget(dev);
+                              setCmdType(RemoteCommandType.MENU_SYNC);
+                              setCmdNote('');
+                            }}
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#252F43]"
+                          >
+                            <Send className="h-3.5 w-3.5 text-[#8295C1]" />
+                            Custom Command
+                          </button>
+                          <div className="my-1 border-t border-[#344158]" />
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setOpenMenuDeviceId(null);
+                              setRevokeTarget(dev);
+                              setRevokeReason('');
+                            }}
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/15"
+                          >
+                            <ShieldOff className="h-3.5 w-3.5" />
+                            Revoke Terminal
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
 
                 {dev.recentCommands.length > 0 && (
-                  <div className="mt-4 border-t border-[#344158] pt-3">
-                    <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#8295C1]">
-                      Recent Remote Commands
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {dev.recentCommands.slice(0, 5).map((cmd) => (
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#344158] pt-3">
+                    <span className="mr-1 text-[11px] font-medium text-[#8295C1]">
+                      Recent commands:
+                    </span>
+                    {dev.recentCommands.slice(0, 3).map((cmd) => {
+                      const meta = commandStatusMeta(cmd.status);
+                      return (
                         <div
                           key={cmd.id}
-                          className="rounded-md border border-[#344158] bg-[#202B40] px-2.5 py-1 text-[11px]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#344158] bg-[#202B40] px-2.5 py-1 text-[11px]"
                         >
-                          <span className="font-mono font-semibold text-[#F2F5FC]">
-                            {cmd.commandType}
-                          </span>{' '}
-                          <span className="text-[#8295C1]">·</span>{' '}
-                          <span
-                            className={
-                              cmd.status === 'ACKNOWLEDGED'
-                                ? 'font-semibold text-emerald-300'
-                                : cmd.status === 'FAILED'
-                                  ? 'font-semibold text-rose-300'
-                                  : 'font-semibold text-[#E7BB58]'
-                            }
-                          >
-                            {cmd.status}
+                          <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+                          <span className="font-medium text-[#F2F5FC]">
+                            {commandLabel(cmd.commandType)}
                           </span>
+                          <span className="text-[#46536A]">·</span>
+                          <span className={`font-medium ${meta.text}`}>{meta.label}</span>
                         </div>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -385,20 +503,20 @@ export function DevicesPage() {
       <Modal
         open={enrollOpen}
         onClose={() => setEnrollOpen(false)}
-        title="Generate 1-Time POS Enrollment Code"
-        subtitle="Codes expire after 24 hours and bind the Windows terminal to this branch."
+        title="Pair a POS Terminal"
+        subtitle="Creates a 1-time code valid for 24 hours."
       >
         {generatedCode ? (
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-4 text-center">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-300">
-                One-Time Enrollment Code (Device {generatedCode.deviceCode})
+                Pairing Code · Terminal #{generatedCode.deviceCode}
               </div>
               <div className="mt-2 font-mono text-2xl font-bold tracking-widest text-[#F2F5FC]">
                 {generatedCode.enrollmentCode}
               </div>
               <div className="mt-2 text-emerald-300/90">
-                Expires: {formatDateTime(generatedCode.expiresAt)}
+                Expires {formatDateTime(generatedCode.expiresAt)}
               </div>
             </div>
             <div className="flex justify-end gap-2">
@@ -435,7 +553,7 @@ export function DevicesPage() {
             </div>
             <div>
               <label className="mb-1 block font-semibold text-[#B8C4D9]">
-                Device Code (1-2 alphanumeric chars for GST Rule-46 invoice serials)
+                Terminal Code (1–2 chars, used in invoice serial numbers)
               </label>
               <input
                 type="text"
@@ -460,7 +578,7 @@ export function DevicesPage() {
                 disabled={generating}
                 className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
               >
-                {generating ? 'Generating...' : 'Generate Enrollment Code'}
+                {generating ? 'Generating...' : 'Generate Code'}
               </button>
             </div>
           </form>
@@ -471,28 +589,29 @@ export function DevicesPage() {
       <Modal
         open={cmdTarget !== null}
         onClose={() => setCmdTarget(null)}
-        title={cmdTarget ? `Send Remote Command — ${cmdTarget.deviceName}` : 'Send Command'}
+        title={cmdTarget ? `Send Command — ${cmdTarget.deviceName}` : 'Send Command'}
+        subtitle="Queued for automatic delivery on the terminal's next sync check."
       >
         <form onSubmit={handleSendCommand} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Command Type</label>
+            <label className="mb-1 block font-semibold text-[#B8C4D9]">Action</label>
             <select
               value={cmdType}
               onChange={(e) => setCmdType(e.target.value as RemoteCommandType)}
               className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
             >
-              <option value={RemoteCommandType.MENU_SYNC}>MENU_SYNC</option>
-              <option value={RemoteCommandType.CONFIG_UPDATE}>CONFIG_UPDATE</option>
-              <option value={RemoteCommandType.APP_UPDATE_NOTIFY}>APP_UPDATE_NOTIFY</option>
+              <option value={RemoteCommandType.MENU_SYNC}>Sync Menu</option>
+              <option value={RemoteCommandType.CONFIG_UPDATE}>Push Settings</option>
+              <option value={RemoteCommandType.APP_UPDATE_NOTIFY}>Notify App Update</option>
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Payload Note</label>
+            <label className="mb-1 block font-semibold text-[#B8C4D9]">Note (optional)</label>
             <input
               type="text"
               value={cmdNote}
               onChange={(e) => setCmdNote(e.target.value)}
-              placeholder="Optional command instruction"
+              placeholder="Optional note recorded in audit log"
               className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
             />
           </div>
@@ -520,18 +639,18 @@ export function DevicesPage() {
         open={revokeTarget !== null}
         onClose={() => setRevokeTarget(null)}
         title={revokeTarget ? `Revoke Terminal — ${revokeTarget.deviceName}` : 'Revoke Terminal'}
-        subtitle="Clears device bearer credentials and queues REVOKE_DEVICE."
+        subtitle="Immediately invalidates terminal sync tokens."
       >
         <form onSubmit={handleRevoke} className="space-y-3 text-xs">
           <div>
             <label className="mb-1 block font-semibold text-[#B8C4D9]">
-              Revocation Reason (audited)
+              Reason (recorded in audit log)
             </label>
             <textarea
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
               rows={3}
-              placeholder="Terminal hardware stolen / replaced..."
+              placeholder="Terminal replaced or lost..."
               className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
               required
               minLength={3}
@@ -550,7 +669,7 @@ export function DevicesPage() {
               disabled={revoking}
               className="rounded-lg border border-rose-500/40 bg-rose-600 px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-rose-500"
             >
-              {revoking ? 'Revoking...' : 'Confirm Revoke Device'}
+              {revoking ? 'Revoking...' : 'Confirm Revoke'}
             </button>
           </div>
         </form>

@@ -6,6 +6,38 @@ import { api, ApiError } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
 import type { DeviceRecord, EmployeeRecord, OrderRecord } from '../../lib/types';
 
+function formatOrderType(type: string): string {
+  switch (type) {
+    case 'DINE_IN':
+      return 'Dine-in';
+    case 'TAKEAWAY':
+      return 'Takeaway';
+    case 'PARCEL':
+      return 'Parcel';
+    case 'DELIVERY':
+      return 'Delivery';
+    default:
+      return type;
+  }
+}
+
+function formatStatusLabel(status: string): string {
+  switch (status) {
+    case 'WAITING':
+      return 'Waiting';
+    case 'PAID':
+      return 'Paid';
+    case 'COMPLETED':
+      return 'Completed';
+    case 'CANCELLED':
+      return 'Cancelled';
+    case 'REFUNDED':
+      return 'Refunded';
+    default:
+      return status;
+  }
+}
+
 export function OrdersPage() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
@@ -98,11 +130,11 @@ export function OrdersPage() {
           aria-label="Filter by order type"
           className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
         >
-          <option value="">All Order Types</option>
-          <option value="DINE_IN">DINE_IN</option>
-          <option value="TAKEAWAY">TAKEAWAY</option>
-          <option value="PARCEL">PARCEL</option>
-          <option value="DELIVERY">DELIVERY</option>
+          <option value="">All order types</option>
+          <option value="DINE_IN">Dine-in</option>
+          <option value="TAKEAWAY">Takeaway</option>
+          <option value="PARCEL">Parcel</option>
+          <option value="DELIVERY">Delivery</option>
         </select>
         <select
           value={statusFilter}
@@ -110,11 +142,11 @@ export function OrdersPage() {
           aria-label="Filter by order status"
           className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
         >
-          <option value="">All Statuses</option>
-          <option value="WAITING">WAITING</option>
-          <option value="PAID">PAID</option>
-          <option value="COMPLETED">COMPLETED</option>
-          <option value="CANCELLED">CANCELLED</option>
+          <option value="">All statuses</option>
+          <option value="WAITING">Waiting</option>
+          <option value="PAID">Paid</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
         </select>
       </div>
 
@@ -156,10 +188,12 @@ export function OrdersPage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#B8C4D9]">{ord.orderType}</td>
+                    <td className="px-4 py-3 font-medium text-[#B8C4D9]">
+                      {formatOrderType(ord.orderType)}
+                    </td>
                     <td className="px-4 py-3">
                       <StatusPill tone={invoiceStatusTone(ord.status)}>
-                        {ord.status}
+                        {formatStatusLabel(ord.status)}
                       </StatusPill>
                     </td>
                     <td className="px-4 py-3 text-[#B8C4D9]">

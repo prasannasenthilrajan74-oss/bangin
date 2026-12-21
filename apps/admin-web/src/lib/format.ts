@@ -7,13 +7,15 @@ export function formatDateTime(iso: string | Date | null | undefined): string {
   if (!iso) return 'Never';
   const d = typeof iso === 'string' ? new Date(iso) : iso;
   if (Number.isNaN(d.getTime())) return 'Invalid date';
-  return d.toLocaleString('en-IN', {
+  return `${d.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-  });
+    hour12: true,
+  })} IST`;
 }
 
 export function formatDateOnly(iso: string | Date | null | undefined): string {
@@ -21,6 +23,7 @@ export function formatDateOnly(iso: string | Date | null | undefined): string {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -40,17 +43,35 @@ export function formatRelativeSyncAge(iso: string | null | undefined): string {
   return `${days}d ${hrs % 24}h ago`;
 }
 
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toFixed(mb < 10 ? 2 : 1)} MB`;
+  return `${(mb / 1024).toFixed(2)} GB`;
+}
+
+function getIstYmd(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
 export function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return getIstYmd(new Date());
 }
 
 export function monthStartIsoDate(): string {
-  const now = new Date();
-  return `${now.toISOString().slice(0, 7)}-01`;
+  return `${getIstYmd(new Date()).slice(0, 7)}-01`;
 }
 
 export function currentMonthYm(): string {
-  return new Date().toISOString().slice(0, 7);
+  return getIstYmd(new Date()).slice(0, 7);
 }
 
 /**

@@ -67,17 +67,17 @@ describe('Sync staleness and price acknowledgement badges', () => {
     expect(staleBadge.className).toContain('rose');
   });
 
-  it('renders PriceAckBadge distinctly for ACKNOWLEDGED_ALL vs PENDING_SHOP_SYNC', () => {
+  it('renders PriceAckBadge distinctly for synced vs pending vs scheduled states', () => {
     const { rerender } = render(<PriceAckBadge summary="ACKNOWLEDGED_ALL" />);
-    expect(screen.getByTestId('price-ack-badge').textContent).toContain('ACKNOWLEDGED_ALL');
+    expect(screen.getByTestId('price-ack-badge').textContent).toContain('Synced to all');
     expect(screen.getByTestId('price-ack-badge').className).toContain('emerald');
 
     rerender(<PriceAckBadge summary="PENDING_SHOP_SYNC" />);
-    expect(screen.getByTestId('price-ack-badge').textContent).toContain('PENDING_SHOP_SYNC');
+    expect(screen.getByTestId('price-ack-badge').textContent).toContain('Pending sync');
     expect(screen.getByTestId('price-ack-badge').className).toContain('#E7BB58');
 
     rerender(<PriceAckBadge summary="SCHEDULED" />);
-    expect(screen.getByTestId('price-ack-badge').textContent).toContain('SCHEDULED');
+    expect(screen.getByTestId('price-ack-badge').textContent).toContain('Scheduled');
   });
 
   it('maps updated billing statuses to dark-surface semantic tones', () => {

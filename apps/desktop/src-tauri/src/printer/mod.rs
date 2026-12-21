@@ -268,28 +268,28 @@ fn build_escpos_from_lines(
     bytes
 }
 
-/// Generates deterministic 58mm (32-col) or 80mm (48-col) thermal receipt text and ESC/POS bytes.
-pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrintJob {
-    let cols = width.columns();
-    let sep = "-".repeat(cols);
-    let eq_sep = "=".repeat(cols);
-
+/// Builds the shared shop header block centered on thermal paper.
+fn build_shop_header(data: &ReceiptData, cols: usize, include_legal_gstin: bool) -> Vec<String> {
     let mut header_lines: Vec<String> = Vec::new();
     let title = if data.shop_name.is_empty() || data.shop_name == data.brand_name {
         data.brand_name.clone()
-    } else {
+    } else if include_legal_gstin {
         format!("{} - {}", data.brand_name, data.shop_name)
+    } else {
+        data.brand_name.clone()
     };
-    header_lines.push(title.clone());
+    header_lines.push(title);
     for l in wrap_text(&data.shop_address, cols) {
         header_lines.push(l);
     }
     if !data.shop_phone.trim().is_empty() {
         header_lines.push(format!("Ph: {}", data.shop_phone.trim()));
     }
-    if let Some(gstin) = &data.shop_gstin {
-        if !gstin.trim().is_empty() {
-            header_lines.push(format!("GSTIN: {}", gstin.trim()));
+    if include_legal_gstin {
+        if let Some(gstin) = &data.shop_gstin {
+            if !gstin.trim().is_empty() {
+                header_lines.push(format!("GSTIN: {}", gstin.trim()));
+            }
         }
     }
     if let Some(hdr) = &data.receipt_header {
@@ -297,7 +297,185 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
             header_lines.push(l);
         }
     }
+    header_lines
+}
 
+fn append_payment_lines(body_lines: &mut Vec<String>, data: &ReceiptData, cols: usize) {
+    body_lines.push("PAYMENT:".to_string());
+    for pay in &data.payments {
+        if pay.payment_method == "CASH" {
+            body_lines.push(lr_line("  Cash", &format_paise_inr(pay.amount_paise), cols));
+            body_lines.push(lr_line(
+                "    Tendered",
+                &format_paise_inr(pay.tendered_paise),
+                cols,
+            ));
+            if pay.change_paise > 0 {
+                body_lines.push(lr_line(
+                    "    Change",
+                    &format_paise_inr(pay.change_paise),
+                    cols,
+                ));
+            }
+        } else {
+            let status_label = match pay.manual_confirmation_status.as_str() {
+                "CONFIRMED" => "UPI (Box Confirmed)",
+                "VOIDED" => "UPI (Voided)",
+                _ => "UPI (Pending)",
+            };
+            body_lines.push(lr_line(
+                &format!("  {status_label}"),
+                &format_paise_inr(pay.amount_paise),
+                cols,
+            ));
+            if let Some(ref_note) = &pay.reference_note {
+                if !ref_note.trim().is_empty() {
+                    for l in wrap_text(&format!("    Ref: {}", ref_note.trim()), cols) {
+                        body_lines.push(l);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Generates a clean, customer-friendly counter ORDER BILL (separate from formal GST Tax Invoice).
+pub fn generate_customer_bill(data: &ReceiptData, width: PaperWidth) -> GeneratedPrintJob {
+    let cols = width.columns();
+    let sep = "-".repeat(cols);
+    let eq_sep = "=".repeat(cols);
+
+    let header_lines = build_shop_header(data, cols, false);
+    let mut preview_lines: Vec<String> = header_lines
+        .iter()
+        .map(|l| center_line(l, cols))
+        .collect();
+
+    let mut body_lines: Vec<String> = Vec::new();
+    body_lines.push(eq_sep.clone());
+    body_lines.push(center_line("CUSTOMER BILL", cols));
+    if data.is_reprint {
+        body_lines.push(center_line("DUPLICATE COPY", cols));
+    }
+    if data.invoice_status == "CANCELLED" {
+        body_lines.push(center_line("*** CANCELLED ***", cols));
+    } else if data.invoice_status == "REFUNDED" {
+        body_lines.push(center_line("*** REFUNDED ***", cols));
+    }
+    body_lines.push(eq_sep.clone());
+
+    body_lines.push(lr_line("Order:", &data.order_number, cols));
+    body_lines.push(lr_line("Bill Ref:", &data.invoice_number, cols));
+    body_lines.push(lr_line(
+        "Type:",
+        &data.order_type.replace('_', "-"),
+        cols,
+    ));
+    body_lines.push(lr_line("Status:", &data.invoice_status, cols));
+    body_lines.push(lr_line(
+        "Date:",
+        &format_ist_datetime(&data.issued_at_utc),
+        cols,
+    ));
+    body_lines.push(lr_line("Staff:", &data.cashier_name, cols));
+    body_lines.push(sep.clone());
+
+    body_lines.push(lr_line("QTY  ITEM", "AMOUNT", cols));
+    body_lines.push(sep.clone());
+
+    for item in &data.items {
+        let base_title = match &item.variant_name {
+            Some(v) if !v.trim().is_empty() => format!("{} ({})", item.product_name, v),
+            _ => item.product_name.clone(),
+        };
+        let label = format!("{}x {}", item.quantity, base_title);
+        let amt = format_paise_inr(item.line_total_paise);
+        body_lines.push(lr_line(&label, &amt, cols));
+
+        for addon in &item.addons {
+            body_lines.push(format!(
+                "     + {} ({})",
+                addon.name,
+                format_paise_inr(addon.price_paise)
+            ));
+        }
+        if item.discount_paise > 0 {
+            body_lines.push(lr_line(
+                "     Discount",
+                &format!("-{}", format_paise_inr(item.discount_paise)),
+                cols,
+            ));
+        }
+    }
+
+    body_lines.push(sep.clone());
+    body_lines.push(lr_line(
+        "Subtotal",
+        &format_paise_inr(data.subtotal_paise),
+        cols,
+    ));
+    if data.discount_paise > 0 {
+        body_lines.push(lr_line(
+            "Discount",
+            &format!("-{}", format_paise_inr(data.discount_paise)),
+            cols,
+        ));
+    }
+    if data.round_off_paise != 0 {
+        body_lines.push(lr_line(
+            "Round Off",
+            &format_paise_inr(data.round_off_paise),
+            cols,
+        ));
+    }
+
+    body_lines.push(eq_sep.clone());
+    body_lines.push(lr_line(
+        "TOTAL (Incl. GST)",
+        &format_paise_inr(data.grand_total_paise),
+        cols,
+    ));
+    body_lines.push(eq_sep.clone());
+
+    if !data.payments.is_empty() {
+        append_payment_lines(&mut body_lines, data, cols);
+        body_lines.push(sep.clone());
+    }
+
+    body_lines.push(center_line("Thank you! Visit again.", cols));
+    if let Some(footer) = &data.receipt_footer {
+        for l in wrap_text(footer, cols) {
+            body_lines.push(center_line(&l, cols));
+        }
+    }
+
+    preview_lines.extend(body_lines.iter().cloned());
+
+    let esc_body: Vec<String> = body_lines
+        .iter()
+        .map(|line| {
+            line.replace('₹', "Rs.").replace(
+                &format_paise_inr(data.grand_total_paise),
+                &format_paise_ascii(data.grand_total_paise),
+            )
+        })
+        .collect();
+    let escpos_bytes =
+        build_escpos_from_lines(&header_lines, &esc_body, &["TOTAL (Incl. GST)", "CUSTOMER BILL"]);
+
+    GeneratedPrintJob {
+        text: preview_lines.join("\n"),
+        escpos_bytes,
+    }
+}
+
+/// Generates a formal GST Rule-46 TAX INVOICE in 58mm (32-col) or 80mm (48-col) thermal layout.
+pub fn generate_tax_invoice(data: &ReceiptData, width: PaperWidth) -> GeneratedPrintJob {
+    let cols = width.columns();
+    let sep = "-".repeat(cols);
+    let eq_sep = "=".repeat(cols);
+
+    let header_lines = build_shop_header(data, cols, true);
     let mut preview_lines: Vec<String> = header_lines
         .iter()
         .map(|l| center_line(l, cols))
@@ -324,9 +502,15 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
     ));
     body_lines.push(lr_line(
         "Order:",
-        &format!("{} ({})", data.order_number, data.order_type),
+        &format!("{} ({})", data.order_number, data.order_type.replace('_', "-")),
         cols,
     ));
+    let supply_label = if data.supply_type == "INTER_STATE" {
+        "Inter-State"
+    } else {
+        "Intra-State"
+    };
+    body_lines.push(lr_line("Supply:", supply_label, cols));
     let short_cashier_id: String = data.cashier_id.chars().take(8).collect();
     body_lines.push(lr_line(
         "Cashier:",
@@ -336,11 +520,15 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
     body_lines.push(sep.clone());
 
     if width == PaperWidth::Mm80 {
-        body_lines.push(lr_line("ITEM                  QTY x RATE", "AMOUNT", cols));
+        body_lines.push(lr_line("ITEM / HSN           QTY x RATE", "TOTAL", cols));
     } else {
-        body_lines.push(lr_line("ITEM  QTYxRATE", "AMOUNT", cols));
+        body_lines.push(lr_line("ITEM  QTYxRATE", "TOTAL", cols));
     }
     body_lines.push(sep.clone());
+
+    // Group tax summary by GST rate (bps) for formal Tax Invoice breakdown
+    use std::collections::BTreeMap;
+    let mut tax_groups: BTreeMap<(i64, i64, i64), (i64, i64, i64, i64)> = BTreeMap::new();
 
     for item in &data.items {
         let item_title = match &item.variant_name {
@@ -369,19 +557,32 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
 
         if item.discount_paise > 0 {
             body_lines.push(lr_line(
-                "  Item Disc:",
+                "  Less Disc:",
                 &format!("-{}", format_paise_inr(item.discount_paise)),
                 cols,
             ));
         }
         if width == PaperWidth::Mm80 {
             body_lines.push(format!(
-                "  HSN:{} TaxVal:{} GST:{}",
+                "  HSN:{}  Taxable:{}  GST:{}",
                 item.hsn_sac_code,
                 format_paise_inr(item.taxable_value_paise),
                 format_bps(item.cgst_rate_bps + item.sgst_rate_bps + item.igst_rate_bps)
             ));
+        } else {
+            body_lines.push(format!(
+                "  HSN:{} GST:{}",
+                item.hsn_sac_code,
+                format_bps(item.cgst_rate_bps + item.sgst_rate_bps + item.igst_rate_bps)
+            ));
         }
+
+        let key = (item.cgst_rate_bps, item.sgst_rate_bps, item.igst_rate_bps);
+        let entry = tax_groups.entry(key).or_insert((0, 0, 0, 0));
+        entry.0 += item.taxable_value_paise;
+        entry.1 += item.cgst_amount_paise;
+        entry.2 += item.sgst_amount_paise;
+        entry.3 += item.igst_amount_paise;
     }
 
     body_lines.push(sep.clone());
@@ -402,12 +603,30 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
         &format_paise_inr(data.taxable_paise),
         cols,
     ));
-    if data.supply_type == "INTER_STATE" || data.igst_paise > 0 {
-        body_lines.push(lr_line("IGST:", &format_paise_inr(data.igst_paise), cols));
-    } else {
-        body_lines.push(lr_line("CGST:", &format_paise_inr(data.cgst_paise), cols));
-        body_lines.push(lr_line("SGST:", &format_paise_inr(data.sgst_paise), cols));
+
+    body_lines.push(sep.clone());
+    body_lines.push(center_line("GST SUMMARY", cols));
+    for ((cgst_bps, sgst_bps, igst_bps), (_taxable, cgst_amt, sgst_amt, igst_amt)) in tax_groups {
+        if igst_bps > 0 || igst_amt > 0 {
+            body_lines.push(lr_line(
+                &format!("  IGST @ {}:", format_bps(igst_bps)),
+                &format_paise_inr(igst_amt),
+                cols,
+            ));
+        } else {
+            body_lines.push(lr_line(
+                &format!("  CGST @ {}:", format_bps(cgst_bps)),
+                &format_paise_inr(cgst_amt),
+                cols,
+            ));
+            body_lines.push(lr_line(
+                &format!("  SGST @ {}:", format_bps(sgst_bps)),
+                &format_paise_inr(sgst_amt),
+                cols,
+            ));
+        }
     }
+
     if data.round_off_paise != 0 {
         body_lines.push(lr_line(
             "Round Off:",
@@ -424,44 +643,12 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
     ));
     body_lines.push(eq_sep.clone());
 
-    body_lines.push("PAYMENTS:".to_string());
-    for pay in &data.payments {
-        if pay.payment_method == "CASH" {
-            body_lines.push(lr_line("  CASH:", &format_paise_inr(pay.amount_paise), cols));
-            body_lines.push(lr_line(
-                "    Tendered:",
-                &format_paise_inr(pay.tendered_paise),
-                cols,
-            ));
-            if pay.change_paise > 0 {
-                body_lines.push(lr_line(
-                    "    Change:",
-                    &format_paise_inr(pay.change_paise),
-                    cols,
-                ));
-            }
-        } else {
-            let status_label = match pay.manual_confirmation_status.as_str() {
-                "CONFIRMED" => "UPI (Box Confirmed)",
-                "VOIDED" => "UPI (Voided)",
-                _ => "UPI (PENDING)",
-            };
-            body_lines.push(lr_line(
-                &format!("  {status_label}:"),
-                &format_paise_inr(pay.amount_paise),
-                cols,
-            ));
-            if let Some(ref_note) = &pay.reference_note {
-                if !ref_note.trim().is_empty() {
-                    for l in wrap_text(&format!("    Ref: {}", ref_note.trim()), cols) {
-                        body_lines.push(l);
-                    }
-                }
-            }
-        }
+    if !data.payments.is_empty() {
+        append_payment_lines(&mut body_lines, data, cols);
+        body_lines.push(sep.clone());
     }
 
-    body_lines.push(sep.clone());
+    body_lines.push(center_line("Computer generated GST Tax Invoice", cols));
     if let Some(footer) = &data.receipt_footer {
         for l in wrap_text(footer, cols) {
             body_lines.push(center_line(&l, cols));
@@ -472,20 +659,27 @@ pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrint
 
     preview_lines.extend(body_lines.iter().cloned());
 
-    // Build ESC/POS bytes (ASCII-safe `Rs.` substitution inside ESC/POS byte stream)
-    let mut esc_body: Vec<String> = Vec::with_capacity(body_lines.len());
-    for line in &body_lines {
-        esc_body.push(
-            line.replace('₹', "Rs.")
-                .replace(&format_paise_inr(data.grand_total_paise), &format_paise_ascii(data.grand_total_paise)),
-        );
-    }
-    let escpos_bytes = build_escpos_from_lines(&header_lines, &esc_body, &["GRAND TOTAL", "TAX INVOICE"]);
+    let esc_body: Vec<String> = body_lines
+        .iter()
+        .map(|line| {
+            line.replace('₹', "Rs.").replace(
+                &format_paise_inr(data.grand_total_paise),
+                &format_paise_ascii(data.grand_total_paise),
+            )
+        })
+        .collect();
+    let escpos_bytes =
+        build_escpos_from_lines(&header_lines, &esc_body, &["GRAND TOTAL", "TAX INVOICE"]);
 
     GeneratedPrintJob {
         text: preview_lines.join("\n"),
         escpos_bytes,
     }
+}
+
+/// Default receipt generator delegating to the formal GST Tax Invoice layout.
+pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrintJob {
+    generate_tax_invoice(data, width)
 }
 
 /// Dispatches a print job to Preview, File output directory, or Windows Print Spooler (`winspool.drv`).

@@ -133,6 +133,17 @@ function setupApiMock() {
         },
       });
     }
+    if (url.includes('/audits/db-storage')) {
+      return jsonRes({
+        planLabel: 'Neon Free Tier (512 MB)',
+        usedBytes: 12 * 1024 * 1024,
+        freeBytes: 500 * 1024 * 1024,
+        quotaBytes: 512 * 1024 * 1024,
+        usedPercent: 2.34,
+        checkedAt: new Date().toISOString(),
+        topTables: [{ name: 'invoices', sizeBytes: 64 * 1024, rowCount: 5 }],
+      });
+    }
     if (url.includes('/audits')) return jsonRes([]);
     if (url.includes('/employees')) return jsonRes([]);
     if (url.includes('/inventory/ingredients')) return jsonRes([]);

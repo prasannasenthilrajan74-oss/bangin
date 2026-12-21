@@ -1475,6 +1475,26 @@ describe('Bangin Backend E2E Integration (Real PostgreSQL SQL + Triggers + NestJ
       const auditActions = (await dbService.db.select().from(schema.auditLogs)).map((a) => a.action);
       expect(auditActions).toContain('ADMIN_PASSWORD_RESET_OTP');
       expect(auditActions).toContain('ACCOUNT_LOCKED');
+
+      // Clear lockout and verify Neon Free DB storage summary endpoint
+      await dbService.db
+        .update(schema.users)
+        .set({ failedAttempts: 0, lockedUntil: null })
+        .where(eq(schema.users.id, adminId));
+      const cleanLogin = await authSvc.login({
+        username: 'admin',
+        password: 'NewStrong@Password9',
+      });
+      const storageRes = await request(app.getHttpServer())
+        .get('/api/v1/audits/db-storage')
+        .set('Authorization', `Bearer ${cleanLogin.accessToken}`)
+        .expect(200);
+      expect(storageRes.body.planLabel).toContain('512 MB');
+      expect(storageRes.body.quotaBytes).toBe(512 * 1024 * 1024);
+      expect(storageRes.body.usedBytes).toBeGreaterThan(0);
+      expect(storageRes.body.freeBytes).toBeGreaterThan(0);
+      expect(storageRes.body.usedBytes + storageRes.body.freeBytes).toBe(storageRes.body.quotaBytes);
+      expect(Array.isArray(storageRes.body.topTables)).toBe(true);
     } finally {
       otpSpy.mockRestore();
       noticeSpy.mockRestore();

@@ -370,8 +370,12 @@ describe('cart math & billing flow', () => {
             refunds: [],
             creditNotes: [],
           },
-          receiptText58: '58MM RECEIPT S1/2627/000001',
-          receiptText80: '80MM RECEIPT S1/2627/000001',
+          receiptText58: '58MM INVOICE S1/2627/000001',
+          receiptText80: '80MM INVOICE S1/2627/000001',
+          billText58: '58MM BILL S1/2627/000001',
+          billText80: '80MM BILL S1/2627/000001',
+          invoiceText58: '58MM INVOICE S1/2627/000001',
+          invoiceText80: '80MM INVOICE S1/2627/000001',
         };
       }
       throw new Error('fallback');
@@ -390,7 +394,7 @@ describe('cart math & billing flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Confirm Cash & Generate Invoice/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/80MM RECEIPT S1\/2627\/000001/i)).toBeTruthy();
+      expect(screen.getByText(/80MM BILL S1\/2627\/000001/i)).toBeTruthy();
     });
     expect(mockInvoke).toHaveBeenCalledWith(
       'issue_invoice_and_record_payments',
@@ -409,9 +413,12 @@ describe('cart math & billing flow', () => {
       }),
     );
 
-    // Switch receipt preview to 58mm
+    // Switch receipt preview to 58mm Customer Bill, then to Tax Invoice
     fireEvent.click(screen.getByRole('button', { name: /58mm Roll/i }));
-    expect(screen.getByText(/58MM RECEIPT S1\/2627\/000001/i)).toBeTruthy();
+    expect(screen.getByText(/58MM BILL S1\/2627\/000001/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tax Invoice/i }));
+    expect(screen.getByText(/58MM INVOICE S1\/2627\/000001/i)).toBeTruthy();
   });
 
   it('saves an order as Waiting and clears the cart for the next customer', async () => {

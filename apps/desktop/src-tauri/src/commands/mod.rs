@@ -1111,9 +1111,51 @@ pub fn update_local_settings(
     update_local_settings_impl(&state.db, &state.sync, input)
 }
 
+/// Counter POS login strictly blocks ADMIN accounts; admins manage the shop from the Web Admin Portal
+/// and use Admin Override modals only when authorizing refunds, excess discounts, or backup restores.
+pub fn pos_login_impl(db: &DbManager, username: &str, password: &str) -> AppResult<SessionDto> {
+    let role_opt: Option<String> = db.with_conn(|conn| {
+        conn.query_row(
+            "SELECT role FROM users WHERE lower(username) = lower(?1) LIMIT 1",
+            params![username.trim()],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(Into::into)
+    })?;
+
+    if role_opt.as_deref() == Some("ADMIN") {
+        let _ = db.with_immediate_tx(|tx| {
+            let branch_id = get_config_or(tx, "branch_id", DEFAULT_BRANCH_ID)?;
+            let device_id = get_config_or(tx, "device_id", "local-device")?;
+            write_audit_log(
+                tx,
+                &branch_id,
+                &device_id,
+                None,
+                "ADMIN",
+                "POS_ADMIN_LOGIN_BLOCKED",
+                "users",
+                username.trim(),
+                None,
+                None,
+                Some("Administrator accounts are restricted to the Web Admin Portal"),
+                true,
+            )?;
+            Ok(())
+        });
+        return Err(AppError::Forbidden(
+            "Administrator accounts cannot sign in on the POS terminal. Use the Web Admin Portal, and sign in here with a CASHIER account."
+                .into(),
+        ));
+    }
+
+    auth::login(db, username, password)
+}
+
 #[tauri::command]
 pub fn login(input: LoginInput, state: State<'_, AppState>) -> AppResult<SessionDto> {
-    auth::login(&state.db, &input.username, &input.password)
+    pos_login_impl(&state.db, &input.username, &input.password)
 }
 
 #[tauri::command]
@@ -1124,7 +1166,14 @@ pub fn logout(state: State<'_, AppState>) -> AppResult<OkResponse> {
 
 #[tauri::command]
 pub fn get_current_session(state: State<'_, AppState>) -> AppResult<Option<SessionDto>> {
-    auth::get_current_session(&state.db, None)
+    let sess = auth::get_current_session(&state.db, None)?;
+    if let Some(ref s) = sess {
+        if s.role == "ADMIN" {
+            let _ = auth::logout(&state.db, Some(&s.session_id));
+            return Ok(None);
+        }
+    }
+    Ok(sess)
 }
 
 #[tauri::command]

@@ -69,10 +69,10 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
     return (
       <span
         data-testid="price-ack-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300"
+        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-        ACKNOWLEDGED_ALL
+        Synced to all
       </span>
     );
   }
@@ -80,10 +80,10 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
     return (
       <span
         data-testid="price-ack-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-2.5 py-0.5 text-xs font-semibold text-[#E7BB58]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-2.5 py-0.5 text-xs font-medium text-[#E7BB58]"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#E7BB58]" />
-        PENDING_SHOP_SYNC
+        Pending sync
       </span>
     );
   }
@@ -91,20 +91,20 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
     return (
       <span
         data-testid="price-ack-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#46536A] bg-[#243E8C]/35 px-2.5 py-0.5 text-xs font-semibold text-[#B8C4D9]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#46536A] bg-[#243E8C]/35 px-2.5 py-0.5 text-xs font-medium text-[#B8C4D9]"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#8295C1]" />
-        SCHEDULED
+        Scheduled
       </span>
     );
   }
   return (
     <span
       data-testid="price-ack-badge"
-      className="inline-flex items-center gap-1.5 rounded-full border border-[#344158] bg-[#202B40] px-2.5 py-0.5 text-xs font-semibold text-[#B8C4D9]"
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#344158] bg-[#202B40] px-2.5 py-0.5 text-xs font-medium text-[#B8C4D9]"
     >
       <span className="h-1.5 w-1.5 rounded-full bg-[#8295C1]" />
-      NO_ACTIVE_DEVICE
+      No active terminal
     </span>
   );
 }

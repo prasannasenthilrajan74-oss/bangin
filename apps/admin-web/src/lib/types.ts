@@ -400,6 +400,20 @@ export interface AuditLogRecord {
   occurredAt: string;
 }
 
+export interface DbStorageSummary {
+  planLabel: string;
+  usedBytes: number;
+  freeBytes: number;
+  quotaBytes: number;
+  usedPercent: number;
+  checkedAt: string;
+  topTables: Array<{
+    name: string;
+    sizeBytes: number;
+    rowCount: number;
+  }>;
+}
+
 export interface EmployeeRecord {
   id: string;
   branchId: string;

@@ -427,6 +427,10 @@ export interface IssueInvoiceResponse {
   invoice: InvoiceDetailDto;
   receiptText58: string;
   receiptText80: string;
+  billText58: string;
+  billText80: string;
+  invoiceText58: string;
+  invoiceText80: string;
 }
 
 export interface AuditLogDto {
@@ -553,7 +557,11 @@ export const ipc = {
     invoke<InvoiceSummaryDto[]>('list_invoices', { query, status }),
   getInvoiceDetail: (invoiceId: string) =>
     invoke<InvoiceDetailDto>('get_invoice_detail', { invoiceId }),
-  reprintReceipt: (input: { invoiceId: string; widthMm: number }) =>
+  reprintReceipt: (input: {
+    invoiceId: string;
+    widthMm: number;
+    docType?: 'BILL' | 'INVOICE' | null;
+  }) =>
     invoke<{ receiptText: string; printed: boolean }>('reprint_receipt', { input }),
   authorizedRefundInvoice: (input: {
     invoiceId: string;

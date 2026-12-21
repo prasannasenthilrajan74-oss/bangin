@@ -477,6 +477,10 @@ pub struct IssueInvoiceResponse {
     pub invoice: InvoiceDetailDto,
     pub receipt_text_58: String,
     pub receipt_text_80: String,
+    pub bill_text_58: String,
+    pub bill_text_80: String,
+    pub invoice_text_58: String,
+    pub invoice_text_80: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -484,6 +488,7 @@ pub struct IssueInvoiceResponse {
 pub struct ReprintReceiptInput {
     pub invoice_id: String,
     pub width_mm: Option<i32>,
+    pub doc_type: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
