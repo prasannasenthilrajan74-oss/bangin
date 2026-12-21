@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Inject, Post, Req, UseGuards } from '@nestjs/common';
-import { IsOptional, IsString, MinLength } from 'class-validator';
+import { Throttle } from '@nestjs/throttler';
+import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 import { CurrentUser } from '../../common/decorators.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import type { AppRequest, AuthenticatedUser } from '../../common/types.js';
@@ -31,11 +32,38 @@ class LogoutDto {
   refreshToken?: string;
 }
 
+class RequestOtpDto {
+  @IsOptional()
+  @IsString()
+  username?: string;
+
+  @IsEmail()
+  email!: string;
+}
+
+class ConfirmOtpResetDto {
+  @IsOptional()
+  @IsString()
+  username?: string;
+
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @Matches(/^\d{6}$/)
+  otp!: string;
+
+  @IsString()
+  @MinLength(8)
+  newPassword!: string;
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(@Inject(AuthService) private readonly authService: AuthService) {}
 
   @Post('login')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async login(@Body() dto: LoginDto, @Req() req: AppRequest) {
     const ua = req.headers['user-agent'];
     return this.authService.login({
@@ -48,8 +76,31 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async refresh(@Body() dto: RefreshDto) {
     return this.authService.refresh(dto.refreshToken);
+  }
+
+  @Post('password-reset/request')
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  async requestPasswordReset(@Body() dto: RequestOtpDto, @Req() req: AppRequest) {
+    return this.authService.requestAdminPasswordResetOtp({
+      username: dto.username,
+      email: dto.email,
+      ipAddress: req.ip,
+    });
+  }
+
+  @Post('password-reset/confirm')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  async confirmPasswordReset(@Body() dto: ConfirmOtpResetDto, @Req() req: AppRequest) {
+    return this.authService.confirmAdminPasswordResetOtp({
+      username: dto.username,
+      email: dto.email,
+      otp: dto.otp,
+      newPassword: dto.newPassword,
+      ipAddress: req.ip,
+    });
   }
 
   @Post('logout')

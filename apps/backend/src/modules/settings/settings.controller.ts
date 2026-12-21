@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Inject, Patch, Post, UseGuards } from '@nestjs/common';
 import { PermissionCode, RemoteCommandType } from '@bangin/shared-contracts';
 import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { desc, eq } from 'drizzle-orm';
@@ -158,14 +158,27 @@ export class SettingsController {
   @Post('updates')
   @Permissions(PermissionCode.SETTINGS_WRITE)
   async publishUpdate(@CurrentUser() user: AuthenticatedUser, @Body() dto: PublishAppUpdateDto) {
+    const cleanUrl = dto.downloadUrl.trim();
+    const lowerUrl = cleanUrl.toLowerCase();
+    const isHttps = lowerUrl.startsWith('https://');
+    const isLocal =
+      lowerUrl.startsWith('http://127.0.0.1:') || lowerUrl.startsWith('http://localhost:');
+    if (!isHttps && !isLocal) {
+      throw new BadRequestException('App update downloadUrl must use HTTPS');
+    }
+    const cleanSha = dto.sha256.trim().toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(cleanSha)) {
+      throw new BadRequestException('SHA-256 checksum must be a 64-character hex string');
+    }
+
     const id = newUuid();
     const [created] = await this.dbService.db
       .insert(applicationUpdates)
       .values({
         id,
         version: dto.version.trim(),
-        downloadUrl: dto.downloadUrl.trim(),
-        sha256: dto.sha256.trim(),
+        downloadUrl: cleanUrl,
+        sha256: cleanSha,
         signature: dto.signature.trim(),
         releaseNotes: dto.releaseNotes,
         isMandatory: dto.isMandatory ?? false,

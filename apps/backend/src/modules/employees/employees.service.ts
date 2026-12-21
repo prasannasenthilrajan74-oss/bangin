@@ -78,6 +78,7 @@ export class EmployeesService {
         username: u.username,
         fullName: u.fullName,
         phone: u.phone,
+        email: u.email,
         role: role?.roleCode ?? RoleCode.CASHIER,
         roleName: role?.roleName ?? 'Cashier',
         maxDiscountBps: u.maxDiscountBps,
@@ -100,6 +101,7 @@ export class EmployeesService {
     username: string;
     fullName: string;
     phone?: string;
+    email?: string;
     password: string;
     roleCode: RoleCode;
     maxDiscountBps?: number;
@@ -133,6 +135,7 @@ export class EmployeesService {
         username: cleanUsername,
         fullName: params.fullName.trim(),
         phone: params.phone ?? null,
+        email: params.email ? params.email.trim().toLowerCase() : null,
         passwordHash: pwdHash,
         offlinePasswordHash: pwdHash,
         maxDiscountBps: params.maxDiscountBps ?? (params.roleCode === RoleCode.ADMIN ? 10000 : 0),
@@ -171,6 +174,7 @@ export class EmployeesService {
     targetUserId: string;
     fullName?: string;
     phone?: string | null;
+    email?: string | null;
     roleCode?: RoleCode;
     maxDiscountBps?: number;
     isActive?: boolean;
@@ -199,10 +203,21 @@ export class EmployeesService {
         .set({
           fullName: params.fullName?.trim() ?? existing.fullName,
           phone: params.phone !== undefined ? params.phone : existing.phone,
+          email:
+            params.email !== undefined
+              ? params.email
+                ? params.email.trim().toLowerCase()
+                : null
+              : existing.email,
           maxDiscountBps: params.maxDiscountBps ?? existing.maxDiscountBps,
           isActive: params.isActive ?? existing.isActive,
           ...(pwdHash
-            ? { passwordHash: pwdHash, offlinePasswordHash: pwdHash }
+            ? {
+                passwordHash: pwdHash,
+                offlinePasswordHash: pwdHash,
+                failedAttempts: 0,
+                lockedUntil: null,
+              }
             : {}),
           updatedAt: new Date(),
         })

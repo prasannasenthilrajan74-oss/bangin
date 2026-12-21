@@ -130,7 +130,7 @@ pub fn get_app_update_status(db: &DbManager) -> AppResult<AppUpdateInfoDto> {
 /// Falls back cleanly to cached `/sync/pull` metadata when offline.
 pub async fn check_for_app_update(db: &DbManager) -> AppResult<AppUpdateInfoDto> {
     let api_base_url = db.with_conn(|conn| {
-        get_config_or(conn, "api_base_url", "http://localhost:4000/api/v1")
+        get_config_or(conn, "api_base_url", "https://bangin-backend.onrender.com/api/v1")
     })?;
     let url = format!("{}/updates/latest", api_base_url.trim_end_matches('/'));
 

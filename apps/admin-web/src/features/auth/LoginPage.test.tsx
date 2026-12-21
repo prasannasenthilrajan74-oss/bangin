@@ -103,4 +103,56 @@ describe('LoginPage & Admin role verification', () => {
     expect(loadStoredAuth().accessToken).toBe('admin-access-jwt');
     expect(loadStoredAuth().user?.role).toBe(RoleCode.ADMIN);
   });
+
+  it('supports Admin Forgot Password OTP request and confirmation flow', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        makeJsonResponse({
+          ok: true,
+          message:
+            'If a matching administrator recovery email is registered, a 6-digit OTP has been sent.',
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeJsonResponse({
+          ok: true,
+          message: 'Admin password updated successfully. All active sessions have been signed out.',
+        }),
+      );
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Forgot Admin Password/i }));
+    fireEvent.change(screen.getByLabelText(/Registered Recovery Gmail/i), {
+      target: { value: 'owner@gmail.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Send 6-Digit OTP/i }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/6-Digit OTP Code/i)).toBeTruthy();
+    });
+
+    fireEvent.change(screen.getByLabelText(/6-Digit OTP Code/i), {
+      target: { value: '482910' },
+    });
+    fireEvent.change(screen.getByLabelText(/^New Password/i), {
+      target: { value: 'StrongPass@99' },
+    });
+    fireEvent.change(screen.getByLabelText(/Confirm New Password/i), {
+      target: { value: 'StrongPass@99' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Verify OTP & Update Password/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Admin password updated successfully/i)).toBeTruthy();
+    });
+  });
 });

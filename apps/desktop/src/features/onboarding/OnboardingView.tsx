@@ -18,7 +18,7 @@ export function OnboardingView({
 
   // Cloud Enrollment fields
   const [apiBaseUrl, setApiBaseUrl] = useState(
-    initialConfig.apiBaseUrl || 'http://localhost:4000/api/v1',
+    initialConfig.apiBaseUrl || 'https://bangin-backend.onrender.com/api/v1',
   );
   const [enrollmentCode, setEnrollmentCode] = useState('');
   const [deviceName, setDeviceName] = useState(initialConfig.deviceName || 'Counter POS 1');
@@ -181,7 +181,7 @@ export function OnboardingView({
                   type="url"
                   value={apiBaseUrl}
                   onChange={(e) => setApiBaseUrl(e.target.value)}
-                  placeholder="http://localhost:4000/api/v1"
+                  placeholder="https://bangin-backend.onrender.com/api/v1"
                   required
                   className={inputClass + ' py-2.5'}
                 />

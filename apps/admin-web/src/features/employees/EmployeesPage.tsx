@@ -20,6 +20,7 @@ export function EmployeesPage() {
   const [username, setUsername] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [roleCode, setRoleCode] = useState<RoleCode>(RoleCode.CASHIER);
   const [maxDiscountPct, setMaxDiscountPct] = useState('0');
@@ -53,6 +54,7 @@ export function EmployeesPage() {
     setUsername('');
     setFullName('');
     setPhone('');
+    setEmail('');
     setPassword('');
     setRoleCode(RoleCode.CASHIER);
     setMaxDiscountPct('0');
@@ -66,6 +68,7 @@ export function EmployeesPage() {
     setUsername(emp.username);
     setFullName(emp.fullName);
     setPhone(emp.phone ?? '');
+    setEmail(emp.email ?? '');
     setPassword('');
     setRoleCode((emp.role as RoleCode) || RoleCode.CASHIER);
     setMaxDiscountPct(String(emp.maxDiscountBps / 100));
@@ -85,6 +88,7 @@ export function EmployeesPage() {
         await api.employees.update(editing.id, {
           fullName: fullName.trim(),
           phone: phone.trim() || null,
+          email: email.trim() || null,
           roleCode,
           maxDiscountBps,
           isActive,
@@ -96,6 +100,7 @@ export function EmployeesPage() {
           username: username.trim(),
           fullName: fullName.trim(),
           phone: phone.trim() || undefined,
+          email: email.trim() || undefined,
           password,
           roleCode,
           maxDiscountBps,
@@ -317,13 +322,26 @@ export function EmployeesPage() {
 
           <div>
             <label className="mb-1 block font-semibold text-[#B8C4D9]">
-              {editing ? 'Reset Password (leave blank to keep current)' : 'Initial Password (min 6 chars)'}
+              Recovery Gmail (Optional — for Admin OTP Password Reset)
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="owner@gmail.com"
+              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block font-semibold text-[#B8C4D9]">
+              {editing ? 'Reset Password (leave blank to keep current)' : 'Initial Password (min 8 chars)'}
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={editing && !password ? undefined : 6}
+              minLength={editing && !password ? undefined : 8}
               required={!editing}
               className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
             />

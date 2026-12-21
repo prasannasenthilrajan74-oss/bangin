@@ -17,16 +17,61 @@ import { runSqlMigrations } from './db/migrations.js';
 
 async function bootstrap() {
   const env = getEnv();
+
+  if (env.NODE_ENV === 'production') {
+    if (
+      env.JWT_ACCESS_SECRET.includes('dev_only_') ||
+      env.JWT_REFRESH_SECRET.includes('dev_only_')
+    ) {
+      throw new Error(
+        'Refusing to start in production with default dev JWT secrets. Set JWT_ACCESS_SECRET and JWT_REFRESH_SECRET.',
+      );
+    }
+    if (env.INITIAL_ADMIN_PASSWORD === 'ChangeMe@12345') {
+      throw new Error(
+        'Refusing to start in production with default INITIAL_ADMIN_PASSWORD.',
+      );
+    }
+  }
+
+  const corsOrigins = env.CORS_ORIGIN.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (env.NODE_ENV === 'production' && corsOrigins.includes('*')) {
+    throw new Error('Wildcard CORS_ORIGIN (*) is forbidden in production.');
+  }
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  // Trust Render / reverse-proxy hop so req.ip and rate limits target the real client IP
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.useBodyParser('json', { limit: '2mb' });
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      frameguard: { action: 'deny' },
+      noSniff: true,
+      referrerPolicy: { policy: 'no-referrer' },
+      hsts:
+        env.NODE_ENV === 'production'
+          ? { maxAge: 31536000, includeSubDomains: true }
+          : false,
+    }),
+  );
   app.enableCors({
-    origin: env.CORS_ORIGIN.split(',').map((s) => s.trim()),
+    origin: corsOrigins,
     credentials: true,
   });
 
   mkdirSync(env.STORAGE_LOCAL_DIR, { recursive: true });
-  app.useStaticAssets(resolve(env.STORAGE_LOCAL_DIR), { prefix: '/uploads' });
+  app.useStaticAssets(resolve(env.STORAGE_LOCAL_DIR), {
+    prefix: '/uploads',
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  });
 
   app.setGlobalPrefix(env.API_PREFIX);
   app.useGlobalPipes(
@@ -38,14 +83,16 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new GlobalHttpExceptionFilter());
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle("Bangin' Restaurant POS & Admin API")
-    .setDescription('Offline-first billing sync, GST reporting, inventory, and administration API')
-    .setVersion('1.0.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup(`${env.API_PREFIX}/docs`, app, document);
+  if (env.NODE_ENV !== 'production' || env.ENABLE_SWAGGER) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle("Bangin' Restaurant POS & Admin API")
+      .setDescription('Offline-first billing sync, GST reporting, inventory, and administration API')
+      .setVersion('1.0.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup(`${env.API_PREFIX}/docs`, app, document);
+  }
 
   const dbService = app.get(DatabaseService);
   await runSqlMigrations(dbService.raw);

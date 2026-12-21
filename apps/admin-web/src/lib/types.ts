@@ -406,6 +406,7 @@ export interface EmployeeRecord {
   username: string;
   fullName: string;
   phone: string | null;
+  email?: string | null;
   role: RoleCode | string;
   roleName: string;
   maxDiscountBps: number;

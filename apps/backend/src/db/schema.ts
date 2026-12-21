@@ -65,13 +65,30 @@ export const users = pgTable('users', {
   username: varchar('username', { length: 64 }).notNull().unique(),
   fullName: text('full_name').notNull(),
   phone: varchar('phone', { length: 32 }),
+  email: varchar('email', { length: 255 }),
   passwordHash: text('password_hash').notNull(),
   offlinePasswordHash: text('offline_password_hash').notNull(),
   maxDiscountBps: integer('max_discount_bps').notNull().default(0),
   isActive: boolean('is_active').notNull().default(true),
+  failedAttempts: integer('failed_attempts').notNull().default(0),
+  lockedUntil: timestamp('locked_until', { withTimezone: true }),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const passwordResetOtps = pgTable('password_reset_otps', {
+  id: uuid('id').primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  email: varchar('email', { length: 255 }).notNull(),
+  otpHash: varchar('otp_hash', { length: 128 }).notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }),
+  requestedIp: varchar('requested_ip', { length: 64 }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const userRoles = pgTable(

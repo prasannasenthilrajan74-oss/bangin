@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { PermissionCode, RemoteCommandType } from '@bangin/shared-contracts';
 import { IsEnum, IsObject, IsOptional, IsString, MinLength } from 'class-validator';
 import { CurrentDevice, CurrentUser, Permissions } from '../../common/decorators.js';
@@ -80,6 +81,7 @@ export class DevicesController {
   }
 
   @Post('enroll')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async enroll(@Body() dto: EnrollDeviceDto) {
     return this.devicesService.enrollDevice(dto);
   }

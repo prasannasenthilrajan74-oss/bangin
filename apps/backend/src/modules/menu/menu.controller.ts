@@ -336,21 +336,32 @@ export class MenuController {
 
   @Post('products/:id/image')
   @Permissions(PermissionCode.PRODUCT_WRITE)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
   async uploadImage(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
     @UploadedFile() file: { originalname: string; buffer: Buffer; mimetype: string } | undefined,
   ) {
     if (!file) throw new BadRequestException('Image file is required');
-    const allowed = new Set(['image/png', 'image/jpeg', 'image/webp']);
-    if (!allowed.has(file.mimetype)) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) {
+      throw new BadRequestException('Invalid product ID format');
+    }
+    const mimeToExt: Record<string, string> = {
+      'image/png': '.png',
+      'image/jpeg': '.jpg',
+      'image/webp': '.webp',
+    };
+    const ext = mimeToExt[file.mimetype];
+    if (!ext) {
       throw new BadRequestException('Only PNG, JPEG, or WebP images are allowed');
     }
 
     const env = getEnv();
     mkdirSync(env.STORAGE_LOCAL_DIR, { recursive: true });
-    const ext = extname(file.originalname) || '.png';
     const filename = `${id}-${newUuid().slice(0, 8)}${ext}`;
     writeFileSync(join(env.STORAGE_LOCAL_DIR, filename), file.buffer);
     const imageUrl = `/uploads/${filename}`;

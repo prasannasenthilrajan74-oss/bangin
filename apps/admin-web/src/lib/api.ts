@@ -316,6 +316,25 @@ export const api = {
         body: refreshToken ? { refreshToken } : {},
       });
     },
+    requestPasswordResetOtp(payload: { username?: string; email: string }) {
+      return apiRequest<{ ok: boolean; message: string }>('/auth/password-reset/request', {
+        method: 'POST',
+        body: payload,
+        skipAuth: true,
+      });
+    },
+    confirmPasswordResetOtp(payload: {
+      username?: string;
+      email: string;
+      otp: string;
+      newPassword: string;
+    }) {
+      return apiRequest<{ ok: boolean; message: string }>('/auth/password-reset/confirm', {
+        method: 'POST',
+        body: payload,
+        skipAuth: true,
+      });
+    },
     me() {
       return apiRequest<AuthUserDto>('/auth/me');
     },
@@ -587,6 +606,7 @@ export const api = {
       username: string;
       fullName: string;
       phone?: string;
+      email?: string;
       password: string;
       roleCode: RoleCode;
       maxDiscountBps?: number;
@@ -601,6 +621,7 @@ export const api = {
       payload: {
         fullName?: string;
         phone?: string | null;
+        email?: string | null;
         roleCode?: RoleCode;
         maxDiscountBps?: number;
         isActive?: boolean;

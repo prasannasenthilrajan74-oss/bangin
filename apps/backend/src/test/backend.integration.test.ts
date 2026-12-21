@@ -7,7 +7,7 @@ import request from 'supertest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   InvoiceStatus,
   ManualConfirmationStatus,
@@ -28,6 +28,8 @@ import { DatabaseService, type AppDb, type RawSqlClient } from '../db/database.s
 import { runSqlMigrations } from '../db/migrations.js';
 import * as schema from '../db/schema.js';
 import { MenuService } from '../modules/menu/menu.service.js';
+import { AuthService } from '../modules/auth/auth.service.js';
+import { ResendEmailService } from '../modules/auth/resend-email.service.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -1336,5 +1338,146 @@ describe('Bangin Backend E2E Integration (Real PostgreSQL SQL + Triggers + NestJ
       .set('x-device-id', deviceId)
       .set('x-device-token', deviceToken)
       .expect(401);
+  });
+
+  it('enforces update URL/SHA-256 validation, 5-attempt login lockout, and Resend Gmail OTP password reset', async () => {
+    // 1. Validate /settings/updates rejects insecure HTTP and bad SHA-256
+    await request(app.getHttpServer())
+      .post('/api/v1/settings/updates')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        version: '1.0.1',
+        downloadUrl: 'http://evil.example.com/setup.exe',
+        sha256: 'a'.repeat(64),
+        signature: 'sig',
+        releaseNotes: 'Bad URL',
+      })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/settings/updates')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        version: '1.0.1',
+        downloadUrl: 'https://example.com/setup.exe',
+        sha256: 'not-a-sha',
+        signature: 'sig',
+        releaseNotes: 'Bad hash',
+      })
+      .expect(400);
+
+    // 2. Configure recovery Gmail on admin
+    await request(app.getHttpServer())
+      .patch(`/api/v1/employees/${adminId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ email: 'owner@gmail.com' })
+      .expect(200);
+
+    // 3. Intercept ResendEmailService so no real email is sent
+    const emailSvc = app.get(ResendEmailService);
+    const authSvc = app.get(AuthService);
+    let capturedOtp = '';
+    const otpSpy = vi
+      .spyOn(emailSvc, 'sendAdminOtpEmail')
+      .mockImplementation(async (params) => {
+        capturedOtp = params.otp;
+      });
+    const noticeSpy = vi
+      .spyOn(emailSvc, 'sendPasswordChangedNotice')
+      .mockResolvedValue(undefined);
+
+    try {
+      // Request OTP (returns generic 201 message even for mismatched emails)
+      const mismatchResp = await authSvc.requestAdminPasswordResetOtp({
+        username: 'admin',
+        email: 'wrong@gmail.com',
+        ipAddress: '127.0.0.1',
+      });
+      expect(mismatchResp.ok).toBe(true);
+      expect(otpSpy).not.toHaveBeenCalled();
+
+      const reqResp = await authSvc.requestAdminPasswordResetOtp({
+        username: 'admin',
+        email: 'owner@gmail.com',
+        ipAddress: '127.0.0.1',
+      });
+      expect(reqResp.ok).toBe(true);
+      expect(otpSpy).toHaveBeenCalledTimes(1);
+      expect(/^\d{6}$/.test(capturedOtp)).toBe(true);
+
+      // Verify OTP is NOT stored in plaintext in DB
+      const otpRows = await dbService.db.select().from(schema.passwordResetOtps);
+      expect(otpRows.some((r) => r.otpHash === capturedOtp)).toBe(false);
+
+      // Wrong OTP rejected
+      await expect(
+        authSvc.confirmAdminPasswordResetOtp({
+          username: 'admin',
+          email: 'owner@gmail.com',
+          otp: capturedOtp === '000000' ? '111111' : '000000',
+          newPassword: 'NewStrong@Password9',
+        }),
+      ).rejects.toThrow();
+
+      // Weak password rejected
+      await expect(
+        authSvc.confirmAdminPasswordResetOtp({
+          username: 'admin',
+          email: 'owner@gmail.com',
+          otp: capturedOtp,
+          newPassword: 'weak',
+        }),
+      ).rejects.toThrow();
+
+      // Valid OTP succeeds, revokes sessions, logs audit, sends confirmation
+      const oldSession = await authSvc.login({ username: 'admin', password: 'ChangeMe@12345' });
+      const resetOk = await authSvc.confirmAdminPasswordResetOtp({
+        username: 'admin',
+        email: 'owner@gmail.com',
+        otp: capturedOtp,
+        newPassword: 'NewStrong@Password9',
+        ipAddress: '127.0.0.1',
+      });
+      expect(resetOk.ok).toBe(true);
+      expect(noticeSpy).toHaveBeenCalledTimes(1);
+
+      // Old refresh token is immediately revoked
+      await expect(authSvc.refresh(oldSession.refreshToken)).rejects.toThrow();
+
+      // Replay of same OTP is rejected
+      await expect(
+        authSvc.confirmAdminPasswordResetOtp({
+          username: 'admin',
+          email: 'owner@gmail.com',
+          otp: capturedOtp,
+          newPassword: 'AnotherStrong@Password9',
+        }),
+      ).rejects.toThrow();
+
+      // Login with new password succeeds
+      const newLogin = await authSvc.login({
+        username: 'admin',
+        password: 'NewStrong@Password9',
+      });
+      expect(newLogin.user.role).toBe(RoleCode.ADMIN);
+
+      // 4. Verify 5-attempt failed-login lockout blocks even correct password temporarily
+      for (let i = 0; i < 5; i++) {
+        await expect(
+          authSvc.login({ username: 'admin', password: 'WrongPassword!' }),
+        ).rejects.toThrow();
+      }
+      await expect(
+        authSvc.login({ username: 'admin', password: 'NewStrong@Password9' }),
+      ).rejects.toThrow(/locked/i);
+
+      // Audit trail recorded ADMIN_PASSWORD_RESET_OTP & ACCOUNT_LOCKED
+      const auditActions = (await dbService.db.select().from(schema.auditLogs)).map((a) => a.action);
+      expect(auditActions).toContain('ADMIN_PASSWORD_RESET_OTP');
+      expect(auditActions).toContain('ACCOUNT_LOCKED');
+    } finally {
+      otpSpy.mockRestore();
+      noticeSpy.mockRestore();
+    }
   });
 });

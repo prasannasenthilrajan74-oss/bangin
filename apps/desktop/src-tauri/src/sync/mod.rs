@@ -358,7 +358,7 @@ impl SyncEngine {
         match self
             .client
             .get(&url)
-            .timeout(Duration::from_secs(3))
+            .timeout(Duration::from_secs(8))
             .send()
             .await
         {
@@ -524,7 +524,7 @@ impl SyncEngine {
             let plain_bytes = unprotect_secret(&encrypted)?;
             let token = String::from_utf8(plain_bytes)
                 .map_err(|_| AppError::Crypto("Decrypted device token is not UTF-8".into()))?;
-            let api_base_url = get_config_or(conn, "api_base_url", "http://localhost:4000/api/v1")?;
+            let api_base_url = get_config_or(conn, "api_base_url", "https://bangin-backend.onrender.com/api/v1")?;
             let device_id = get_config_or(conn, "device_id", "")?;
             if device_id.is_empty() || token.is_empty() {
                 return Ok(None);

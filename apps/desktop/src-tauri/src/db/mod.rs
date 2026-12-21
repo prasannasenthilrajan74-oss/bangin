@@ -196,7 +196,7 @@ impl DbManager {
                 ("device_name", "Counter POS 1"),
                 ("enrollment_status", "UNENROLLED"),
                 ("device_status", "PENDING"),
-                ("api_base_url", "http://localhost:4000/api/v1"),
+                ("api_base_url", "https://bangin-backend.onrender.com/api/v1"),
                 ("printer_width_mm", "80"),
                 ("printer_mode", "PREVIEW"),
                 ("printer_name", ""),

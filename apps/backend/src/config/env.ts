@@ -33,6 +33,13 @@ const envSchema = z.object({
   INITIAL_GSTIN: z.string().optional(),
   THROTTLE_TTL_SECONDS: z.coerce.number().int().positive().default(60),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(180),
+  ENABLE_SWAGGER: z
+    .string()
+    .transform((v) => v === 'true')
+    .default('false'),
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM_EMAIL: z.string().default("Bangin' Admin <onboarding@resend.dev>"),
+  ADMIN_RECOVERY_EMAIL: z.string().optional(),
   FEATURE_CUSTOMER_LOYALTY: z
     .string()
     .transform((v) => v === 'true')

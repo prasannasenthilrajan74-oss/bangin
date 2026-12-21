@@ -70,7 +70,7 @@ pub fn get_device_config_impl(db: &DbManager) -> AppResult<DeviceConfigDto> {
         let branch_id = get_config_or(conn, "branch_id", DEFAULT_BRANCH_ID)?;
         let device_code = get_config_or(conn, "device_code", "1")?;
         let device_name = get_config_or(conn, "device_name", "Counter POS 1")?;
-        let api_base_url = get_config_or(conn, "api_base_url", "http://localhost:4000/api/v1")?;
+        let api_base_url = get_config_or(conn, "api_base_url", "https://bangin-backend.onrender.com/api/v1")?;
         let printer_width_mm: i32 = get_config_or(conn, "printer_width_mm", "80")?
             .parse()
             .unwrap_or(80);

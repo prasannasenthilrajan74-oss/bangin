@@ -51,3 +51,11 @@ services:
         value: "33"
       - key: FEATURE_CUSTOMER_LOYALTY
         value: "false"
+      - key: ENABLE_SWAGGER
+        value: "false"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        value: "Bangin' Admin <onboarding@resend.dev>"
+      - key: ADMIN_RECOVERY_EMAIL
+        sync: false

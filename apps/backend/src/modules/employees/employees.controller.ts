@@ -2,6 +2,7 @@ import { Body, Controller, Get, Inject, Param, Patch, Post, UseGuards } from '@n
 import { PermissionCode, RoleCode } from '@bangin/shared-contracts';
 import {
   IsBoolean,
+  IsEmail,
   IsEnum,
   IsInt,
   IsOptional,
@@ -29,8 +30,12 @@ class CreateEmployeeDto {
   @IsString()
   phone?: string;
 
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   password!: string;
 
   @IsEnum(RoleCode)
@@ -53,6 +58,10 @@ class UpdateEmployeeDto {
   phone?: string | null;
 
   @IsOptional()
+  @IsEmail()
+  email?: string | null;
+
+  @IsOptional()
   @IsEnum(RoleCode)
   roleCode?: RoleCode;
 
@@ -68,7 +77,7 @@ class UpdateEmployeeDto {
 
   @IsOptional()
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   resetPassword?: string;
 }
 
