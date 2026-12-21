@@ -1,11 +1,11 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 
 COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/shared-contracts/package.json packages/shared-contracts/
 COPY apps/admin-web/package.json apps/admin-web/
-RUN pnpm install --frozen-lockfile=false
+RUN pnpm install --no-frozen-lockfile
 
 COPY packages/shared-contracts packages/shared-contracts
 COPY apps/admin-web apps/admin-web
