@@ -65,8 +65,13 @@ jobs:
           $version = $tauriConf.version
           $tag = "v$version"
 
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
-            throw "Git tag ($env:GITHUB_REF_NAME) does not match tauri.conf.json version ($tag)."
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            # Allow a distinct build tag when a historical version tag already exists.
+            $pattern = '^' + [regex]::Escape($tag) + '(\+build\.[1-9][0-9]*)?$'
+            if ($env:GITHUB_REF_NAME -cnotmatch $pattern) {
+              throw "Git tag ($env:GITHUB_REF_NAME) does not match tauri.conf.json version ($tag)."
+            }
+            $tag = $env:GITHUB_REF_NAME
           }
 
           $exe = Get-ChildItem -Path 'apps/desktop/src-tauri/target/release/bundle/nsis' -Filter '*x64-setup.exe' | Select-Object -First 1
@@ -80,7 +85,7 @@ jobs:
           Copy-Item -Path $exe.FullName -Destination $assetPath -Force
 
           $sha256 = (Get-FileHash -Algorithm SHA256 $assetPath).Hash.ToLower()
-          $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$assetName"
+          $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$([uri]::EscapeDataString($tag))/$assetName"
           $notes = if ($env:INPUT_RELEASE_NOTES) { $env:INPUT_RELEASE_NOTES } else { "Bangin' POS $tag automated release." }
           $isMandatory = ($env:INPUT_IS_MANDATORY -eq 'true')
 

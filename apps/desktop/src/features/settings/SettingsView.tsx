@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { version as desktopVersion } from '../../../package.json';
 import {
   RefreshCw,
   Save,
@@ -420,7 +421,7 @@ export function SettingsView({
           <div className="rounded-xl border border-[#344158] bg-[#202B40] p-3">
             <div className="text-[#8295C1]">Installed Version</div>
             <div className="mt-1 text-base font-black tabular-nums text-[#F2F5FC]">
-              v{updateInfo?.currentVersion ?? '1.0.0'}
+              v{updateInfo?.currentVersion ?? desktopVersion}
             </div>
           </div>
           <div className="rounded-xl border border-[#344158] bg-[#202B40] p-3">
