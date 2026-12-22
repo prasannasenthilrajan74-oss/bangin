@@ -496,10 +496,11 @@ export function BillingView({
                   <button
                     key={ot.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setOrderType(ot.value)}
                     className={`rounded-xl px-2.5 py-2 text-xs font-bold transition ${
                       active
-                        ? 'bg-[#243E8C] text-[#F2F5FC] shadow-sm ring-1 ring-[#46536A]'
+                        ? 'bg-[#cc3811] text-white shadow-sm'
                         : 'border border-[#344158] bg-[#252F43] text-[#B8C4D9] hover:border-[#46536A] hover:text-[#F2F5FC]'
                     }`}
                   >
@@ -511,7 +512,7 @@ export function BillingView({
           </div>
 
           <div>
-            <label className="relative block">
+            <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8295C1]" />
               <input
                 ref={searchInputRef}
@@ -520,19 +521,22 @@ export function BillingView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search item (F2)"
                 aria-label="Search menu items"
-                className="w-full rounded-xl border border-[#46536A] bg-[#293750] py-2 pl-9 pr-8 text-sm font-medium text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-xl border border-[#46536A] bg-[#293750] py-3 pl-9 pr-10 text-sm font-medium text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="Clear search"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8295C1] hover:text-[#F2F5FC]"
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  className="absolute inset-y-0 right-0 px-3 text-[#B8C4D9] hover:text-[#F2F5FC]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               )}
-            </label>
+            </div>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col">
@@ -542,10 +546,11 @@ export function BillingView({
             <div className="flex-1 space-y-1 overflow-y-auto pr-1">
               <button
                 type="button"
+                aria-pressed={selectedCategoryId === 'ALL'}
                 onClick={() => setSelectedCategoryId('ALL')}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-bold transition ${
                   selectedCategoryId === 'ALL'
-                    ? 'bg-[#243E8C] text-[#F2F5FC]'
+                    ? 'bg-[#fa5027]/15 text-[#ffbc91] ring-1 ring-inset ring-[#ff9966]/25'
                     : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
                 }`}
               >
@@ -563,10 +568,11 @@ export function BillingView({
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedCategoryId(cat.id)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${
                       active
-                        ? 'bg-[#243E8C] text-[#F2F5FC]'
+                        ? 'bg-[#fa5027]/15 text-[#ffbc91] ring-1 ring-inset ring-[#ff9966]/25'
                         : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
                     }`}
                   >
@@ -592,11 +598,11 @@ export function BillingView({
                       ?.name ?? 'Menu')}
               </h2>
               <p className="text-xs text-[#8295C1]">
-                Tap an item to add directly, or choose portion/dips
+                Tap an item to add it or choose options.
               </p>
             </div>
             <StatusPill
-              label={`${filteredProducts.length} items`}
+              label={`${filteredProducts.length} ${filteredProducts.length === 1 ? 'item' : 'items'}`}
               tone="info"
             />
           </div>
@@ -614,6 +620,19 @@ export function BillingView({
                   ? 'Sync from the Admin server or ask an Administrator to import a local Menu JSON in Settings.'
                   : 'Try clearing your search filter or selecting another category.'}
               </p>
+              {activeProducts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategoryId('ALL');
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  className="mt-4 rounded-lg bg-[#cc3811] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#ad2c09]"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid flex-1 auto-rows-max grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 xl:grid-cols-4">
@@ -831,7 +850,7 @@ export function BillingView({
                     onClick={() => setBillDiscountType(DiscountType.PERCENT)}
                     className={`rounded px-2 py-0.5 text-xs font-bold transition ${
                       billDiscountType === DiscountType.PERCENT
-                        ? 'bg-[#243E8C] text-[#F2F5FC]'
+                        ? 'bg-[#fa5027]/15 text-[#ffbc91] ring-1 ring-inset ring-[#ff9966]/25'
                         : 'bg-[#252F43] text-[#B8C4D9] hover:bg-[#293750]'
                     }`}
                   >
@@ -842,7 +861,7 @@ export function BillingView({
                     onClick={() => setBillDiscountType(DiscountType.FLAT)}
                     className={`rounded px-2 py-0.5 text-xs font-bold transition ${
                       billDiscountType === DiscountType.FLAT
-                        ? 'bg-[#243E8C] text-[#F2F5FC]'
+                        ? 'bg-[#fa5027]/15 text-[#ffbc91] ring-1 ring-inset ring-[#ff9966]/25'
                         : 'bg-[#252F43] text-[#B8C4D9] hover:bg-[#293750]'
                     }`}
                   >

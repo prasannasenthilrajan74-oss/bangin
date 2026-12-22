@@ -145,7 +145,7 @@ export function AdminLayout() {
     <div className="flex h-full flex-col bg-[#0B1220]">
       <div className="flex h-14 items-center justify-between border-b border-[#344158] px-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E7BB58] text-sm font-bold text-[#0B1220] shadow-xs">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#cc3811] text-base font-black italic text-[#fff3d6] shadow-xs">
             B&apos;
           </div>
           <div>
@@ -163,7 +163,7 @@ export function AdminLayout() {
         </button>
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Admin Navigation">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="Admin Navigation">
         {NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter(
             (item) => !item.optionalLoyalty || loyaltyEnabled,
@@ -171,7 +171,7 @@ export function AdminLayout() {
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.label}>
-              <div className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#8295C1]">
+              <div className="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-[#a7b6cf]">
                 {group.label}
               </div>
               <ul className="space-y-0.5">
@@ -189,7 +189,7 @@ export function AdminLayout() {
                         className={({ isActive }) =>
                           `flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-sm font-medium transition-colors ${
                             isActive
-                              ? 'border-[#46536A] bg-[#243E8C] text-[#F2F5FC] shadow-xs'
+                              ? 'border-[#ff9966]/25 bg-[#fa5027]/15 text-[#ffbc91]'
                               : 'border-transparent text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
                           }`
                         }
@@ -199,7 +199,7 @@ export function AdminLayout() {
                             <span className="flex min-w-0 items-center gap-2.5">
                               <Icon
                                 className={`h-4 w-4 shrink-0 ${
-                                  isActive ? 'text-[#E7BB58]' : 'text-[#8295C1]'
+                                  isActive ? 'text-[#ff9966]' : 'text-[#8295C1]'
                                 }`}
                               />
                               <span className="truncate">{item.label}</span>

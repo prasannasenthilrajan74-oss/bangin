@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../ui/access.css";
 
 @theme {
   --color-midnight: #111827;

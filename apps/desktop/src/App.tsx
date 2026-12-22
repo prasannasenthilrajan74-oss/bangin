@@ -378,7 +378,7 @@ export function App() {
       {/* Top Navigation Bar */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#344158] bg-[#0B1220] px-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7BB58]/40 bg-[#243E8C] text-sm font-black tracking-tight text-[#E7BB58]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#cc3811] text-base font-black italic text-[#fff3d6]">
             B&apos;
           </div>
           <div className="hidden sm:block">
@@ -402,14 +402,15 @@ export function App() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   active
-                    ? 'bg-[#243E8C] text-[#F2F5FC] shadow-sm ring-1 ring-[#46536A]'
+                    ? 'bg-[#fa5027]/15 text-[#ffbc91] ring-1 ring-inset ring-[#ff9966]/25'
                     : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? 'text-[#E7BB58]' : ''}`} />
+                <Icon className={`h-4 w-4 ${active ? 'text-[#ff9966]' : ''}`} />
                 <span>{item.label}</span>
               </button>
             );

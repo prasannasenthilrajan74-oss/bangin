@@ -309,6 +309,13 @@ describe('cart math & billing flow', () => {
     const searchInput = screen.getByLabelText('Search menu items');
     expect(document.activeElement).toBe(searchInput);
 
+    // Clearing a failed search must preserve the current bill and keyboard focus.
+    fireEvent.change(searchInput, { target: { value: 'no such dish' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect((searchInput as HTMLInputElement).value).toBe('');
+    expect(document.activeElement).toBe(searchInput);
+    expect(screen.getByTestId('cart-grand-total').textContent).toBe('₹480.00');
+
     // Cashier applies 10% bill discount (exceeds 5% limit) -> must prompt Admin Override & block Pay button
     const discountInput = screen.getByLabelText('Bill discount value');
     fireEvent.change(discountInput, { target: { value: '10' } });

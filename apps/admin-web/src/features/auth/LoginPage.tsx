@@ -7,7 +7,7 @@ import {
   KeyRound,
   Lock,
   Mail,
-  ShieldAlert,
+  Eye, EyeOff, ArrowRight, Monitor, UserRound,
   Store,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -15,7 +15,9 @@ import { api, ApiError } from '../../lib/api';
 
 type Mode = 'LOGIN' | 'OTP_REQUEST' | 'OTP_CONFIRM';
 
+/** Keep sign-in and recovery in one place so users retain their username. */
 export function LoginPage() {
+  const [visible, setVisible] = useState<boolean>(false);
   const { isAuthenticated, isAdmin, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,6 +41,7 @@ export function LoginPage() {
     return <Navigate to={redirectTo} replace />;
   }
 
+  /** Validate this step before sending credentials and surface any server errors. */
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -66,6 +69,7 @@ export function LoginPage() {
     }
   }
 
+  /** Validate this step before sending credentials and surface any server errors. */
   async function handleRequestOtp(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -92,6 +96,7 @@ export function LoginPage() {
     }
   }
 
+  /** Validate this step before sending credentials and surface any server errors. */
   async function handleConfirmOtp(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -136,278 +141,217 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#111827] px-4 py-12 text-[#F2F5FC] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E7BB58] text-lg font-bold text-[#0B1220] shadow-md">
-            B&apos;
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F2F5FC]">
-            Bangin&apos; Central Admin Portal
-          </h1>
-          <p className="mt-1 text-sm text-[#8295C1]">
-            {mode === 'LOGIN' ? (
-              <>
-                Sign in with an <span className="font-semibold text-[#E7BB58]">ADMIN</span> account to manage catalog, GST, pricing, and POS terminals.
-              </>
-            ) : (
-              'Reset your Administrator password via a 6-digit email OTP.'
-            )}
-          </p>
+    <main className="access">
+      <div className="access-art" aria-hidden="true">
+        <span className="access-brand">Bangin’</span>
+      </div>
+      <section className="access-panel">
+        <div className="access-tag">
+          <Store size={18} />
+          <span>Bangin&apos; Central Admin Portal</span>
         </div>
+        <h1>{mode === 'LOGIN' ? 'Welcome back' : 'Reset password'}</h1>
+        <p>
+          {mode === 'LOGIN' ? 'Sign in to manage your store.' : mode === 'OTP_REQUEST'
+            ? 'Enter your recovery email to receive a six-digit code.'
+            : 'Enter the code from your email and choose a new password.'}
+        </p>
+        {error && (
+          <div role="alert">
+            <AlertCircle size={18} />
+            <span>{error}</span>
+          </div>
+        )}
 
-        <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-6 shadow-xl sm:p-8">
-          {error && (
-            <div
-              role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/15 px-3.5 py-3 text-sm text-rose-200"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
-              <span>{error}</span>
-            </div>
-          )}
+        {notice && (
+          <div role="status">
+            <CheckCircle2 size={18} />
+            <span>{notice}</span>
+          </div>
+        )}
 
-          {notice && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-3 text-sm text-emerald-200">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-              <span>{notice}</span>
-            </div>
-          )}
-
-          {mode === 'LOGIN' && (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="username"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  Username
-                </label>
-                <div className="relative">
-                  <Store className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    autoComplete="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="admin"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-sm text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:ring-2 focus:ring-[#E7BB58]/25 focus:outline-none"
-                  />
-                </div>
+        {mode === 'LOGIN' && (
+          <form onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="username">Username</label>
+              <div className="relative">
+                <UserRound />
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter your username"
+                />
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-sm text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:ring-2 focus:ring-[#E7BB58]/25 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-2 flex w-full items-center justify-center rounded-lg bg-[#E7BB58] px-4 py-2.5 text-sm font-semibold text-[#0B1220] transition-colors hover:bg-[#ECC66E] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitting ? 'Signing in...' : 'Sign In to Admin Portal'}
-              </button>
-
-              <div className="pt-1 text-center">
+            <div>
+              <label htmlFor="password">Password</label>
+              <div className="relative">
+                <Lock />
+                <input
+                  id="password"
+                  name="password"
+                  type={visible ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                />
                 <button
                   type="button"
-                  onClick={() => {
-                    setError(null);
-                    setNotice(null);
-                    setResetUsername(username.trim() || 'admin');
-                    setMode('OTP_REQUEST');
-                  }}
-                  className="text-xs font-semibold text-[#E7BB58] transition-colors hover:text-[#ECC66E] hover:underline"
+                  className="reveal"
+                  aria-label={visible ? 'Hide characters' : 'Show characters'}
+                  aria-controls="password"
+                  onClick={() => setVisible(!visible)}
                 >
-                  Forgot Admin Password? Reset via Email OTP
+                  {visible ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
               </div>
-            </form>
-          )}
+            </div>
 
-          {mode === 'OTP_REQUEST' && (
-            <form onSubmit={handleRequestOtp} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="reset-username"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  Admin Username
-                </label>
-                <div className="relative">
-                  <Store className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="reset-username"
-                    type="text"
-                    value={resetUsername}
-                    onChange={(e) => setResetUsername(e.target.value)}
-                    placeholder="admin"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-sm text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-                  />
-                </div>
+            <button type="submit" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign in'}
+              <ArrowRight size={19} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+                setResetUsername(username.trim() || 'admin');
+                setVisible(false);
+                setMode('OTP_REQUEST');
+              }}
+              className="secondary"
+            >
+              Forgot admin password?
+            </button>
+          </form>
+        )}
+
+        {mode === 'OTP_REQUEST' && (
+          <form onSubmit={handleRequestOtp}>
+            <div>
+              <label htmlFor="reset-username">Admin Username</label>
+              <div className="relative">
+                <Store />
+                <input
+                  id="reset-username"
+                  type="text"
+                  value={resetUsername}
+                  onChange={(e) => setResetUsername(e.target.value)}
+                  placeholder="admin"
+                />
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="reset-email"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  Registered Recovery Gmail
-                </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="reset-email"
-                    type="email"
-                    required
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="owner@gmail.com"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-sm text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-                  />
-                </div>
+            <div>
+              <label htmlFor="reset-email">Registered Recovery Gmail</label>
+              <div className="relative">
+                <Mail />
+                <input
+                  id="reset-email"
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="owner@gmail.com"
+                />
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="flex w-full items-center justify-center rounded-lg bg-[#E7BB58] px-4 py-2.5 text-sm font-semibold text-[#0B1220] transition-colors hover:bg-[#ECC66E] disabled:opacity-60"
-              >
-                {submitting ? 'Sending OTP...' : 'Send 6-Digit OTP'}
-              </button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? 'Sending OTP...' : 'Send 6-Digit OTP'}
+            </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null);
-                  setNotice(null);
-                  setMode('LOGIN');
-                }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 text-xs font-semibold text-[#B8C4D9] hover:bg-[#293750] hover:text-[#F2F5FC]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Sign In
-              </button>
-            </form>
-          )}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+                setMode('LOGIN');
+              }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Sign In
+            </button>
+          </form>
+        )}
 
-          {mode === 'OTP_CONFIRM' && (
-            <form onSubmit={handleConfirmOtp} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="otp-code"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  6-Digit OTP Code
-                </label>
-                <div className="relative">
-                  <KeyRound className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="otp-code"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    required
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="123456"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 font-mono text-base font-bold tracking-[0.35em] text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-                  />
-                </div>
+        {mode === 'OTP_CONFIRM' && (
+          <form onSubmit={handleConfirmOtp}>
+            <div>
+              <label htmlFor="otp-code">6-Digit OTP Code</label>
+              <div className="relative">
+                <KeyRound />
+                <input
+                  id="otp-code"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="123456"
+                />
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="new-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  New Password (8+ chars, upper/lower/number)
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="new-password"
-                    type="password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="New strong password"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-sm text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-                  />
-                </div>
+            <div>
+              <label htmlFor="new-password">New Password (8+ chars, upper/lower/number)</label>
+              <div className="relative">
+                <Lock />
+                <input
+                  id="new-password"
+                  type="password"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New strong password"
+                />
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="confirm-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#B8C4D9]"
-                >
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
-                  <input
-                    id="confirm-password"
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter new password"
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-sm text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-                  />
-                </div>
+            <div>
+              <label htmlFor="confirm-password">Confirm New Password</label>
+              <div className="relative">
+                <Lock />
+                <input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter new password"
+                />
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="flex w-full items-center justify-center rounded-lg bg-[#E7BB58] px-4 py-2.5 text-sm font-semibold text-[#0B1220] transition-colors hover:bg-[#ECC66E] disabled:opacity-60"
-              >
-                {submitting ? 'Verifying...' : 'Verify OTP & Update Password'}
-              </button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? 'Verifying...' : 'Verify OTP & Update Password'}
+            </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null);
-                  setMode('OTP_REQUEST');
-                }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 text-xs font-semibold text-[#B8C4D9] hover:bg-[#293750] hover:text-[#F2F5FC]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Resend / Change Email
-              </button>
-            </form>
-          )}
-
-          <div className="mt-6 flex items-start gap-2 rounded-lg border border-[#344158] bg-[#202B40] px-3 py-2.5 text-xs text-[#B8C4D9]">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E7BB58]" />
-            <span>
-              Cashier accounts are restricted to shop POS billing terminals and cannot access the web administration portal.
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setError(null);
+                setMode('OTP_REQUEST');
+              }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Resend / Change Email
+            </button>
+          </form>
+        )}
+        <footer><Monitor size={18} /> Cashiers sign in at the POS terminal.</footer>
+      </section>
+    </main>
   );
 }

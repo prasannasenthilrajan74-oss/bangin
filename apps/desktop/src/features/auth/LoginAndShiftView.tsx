@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, LogIn, Wallet, LogOut, AlertCircle, Wifi, WifiOff } from 'lucide-react';
+import { Lock, UserRound, Monitor, Eye, EyeOff, ArrowRight, Wallet, LogOut, AlertCircle, Wifi, WifiOff } from 'lucide-react';
 import {
   ipc,
   type CashSessionDto,
@@ -14,6 +14,7 @@ import {
 } from '../../lib/format';
 import { StatusPill } from '../../components/ui';
 
+/** Identify the terminal before a cashier starts a local session. */
 export function LoginView({
   deviceConfig,
   syncStatus,
@@ -30,6 +31,9 @@ export function LoginView({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [visible, setVisible] = useState<boolean>(false);
+
+  /** Validate both fields before requesting a session from the POS. */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -52,99 +56,71 @@ export function LoginView({
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#111827] p-6 text-[#F2F5FC]">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#344158] bg-[#1A2539] shadow-2xl">
-        <div className="border-b border-[#344158] bg-[#0B1220] px-6 py-5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7BB58]/40 bg-[#243E8C] text-lg font-black text-[#E7BB58]">
-                B&apos;
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-[#F2F5FC]">Bangin&apos; POS Sign In</h1>
-                <p className="text-xs text-[#8295C1]">
-                  {deviceConfig.deviceName ?? 'POS Terminal'} ({deviceConfig.deviceCode ?? 'LOCAL'})
-                </p>
-              </div>
+    <main className="access">
+      <div className="access-art" aria-hidden="true">
+        <span className="access-brand">Bangin’</span>
+      </div>
+      <section className="access-panel">
+        <div className="access-tag"><Monitor size={18} /> Bangin&apos; POS Sign In</div>
+        <h1>Welcome back</h1>
+        <p>Cashier access · {deviceConfig.deviceName ?? 'POS Terminal'} · {deviceConfig.deviceCode ?? 'LOCAL'}</p>
+        {error && <div role="alert"><AlertCircle size={18} />{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="username">Username</label>
+            <div className="relative">
+              <UserRound />
+              <input
+                id="username"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter cashier username"
+                autoFocus
+              />
             </div>
-            {syncStatus && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                  syncStatus.isOnline
-                    ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                    : 'border-[#E7BB58]/35 bg-[#E7BB58]/15 text-[#E7BB58]'
-                }`}
+          </div>
+          <div>
+            <label htmlFor="password">Password</label>
+            <div className="relative">
+              <Lock />
+              <input
+                id="password"
+                type={visible ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+              />
+              <button
+                type="button"
+                className="reveal"
+                aria-label={visible ? 'Hide characters' : 'Show characters'}
+                aria-controls="password"
+                onClick={() => setVisible(!visible)}
               >
-                {syncStatus.isOnline ? (
-                  <Wifi className="h-3.5 w-3.5" />
-                ) : (
-                  <WifiOff className="h-3.5 w-3.5" />
-                )}
-                {syncStatus.isOnline ? 'Online' : 'Offline Ready'}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4 p-6">
-          <div className="flex items-center gap-2 rounded-lg border border-[#344158] bg-[#202B40] px-3 py-2 text-xs text-[#B8C4D9]">
-            <Lock className="h-4 w-4 shrink-0 text-[#E7BB58]" />
-            <span>
-              Cashier accounts only. Administrators use the Web Admin Portal for management.
-            </span>
-          </div>
-
-          {error && (
-            <div className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/15 px-3 py-2.5 text-sm text-rose-300">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+                {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
             </div>
-          )}
-
-          <label className="block text-xs font-semibold uppercase tracking-wide text-[#8295C1]">
-            Username
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter cashier username"
-              autoFocus
-              className="mt-1.5 w-full rounded-xl border border-[#46536A] bg-[#293750] px-3.5 py-3 text-base font-medium text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-            />
-          </label>
-
-          <label className="block text-xs font-semibold uppercase tracking-wide text-[#8295C1]">
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              className="mt-1.5 w-full rounded-xl border border-[#46536A] bg-[#293750] px-3.5 py-3 text-base font-medium text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#243E8C] px-5 py-3.5 text-base font-bold text-[#F2F5FC] shadow-sm transition hover:bg-[#2E4FA8] disabled:opacity-60"
-          >
-            <LogIn className="h-5 w-5" />
-            {submitting ? 'Signing In...' : 'Sign In to Counter'}
+          </div>
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Sign in to counter'}
+            <ArrowRight size={19} />
           </button>
-
           {!deviceConfig.isEnrolled && onBackToOnboarding && (
-            <button
-              type="button"
-              onClick={onBackToOnboarding}
-              className="w-full text-center text-xs font-semibold text-[#8295C1] underline hover:text-[#E7BB58]"
-            >
-              Offline Mode · Enroll with Cloud Server
+            <button type="button" onClick={onBackToOnboarding} className="secondary">
+              Offline mode · Enroll with cloud server
             </button>
           )}
         </form>
-      </div>
-    </div>
+        <footer>
+          {syncStatus && (syncStatus.isOnline
+            ? <><Wifi size={18} /> Online · </>
+            : <><WifiOff size={18} /> Offline ready · </>)}
+          Administrators use the web portal.
+        </footer>
+      </section>
+    </main>
   );
 }
 
