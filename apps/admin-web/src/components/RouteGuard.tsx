@@ -8,7 +8,7 @@ export function AdminRouteGuard() {
 
   if (isInitializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#111827] p-6 text-[#F2F5FC]">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6 text-ink">
         <div className="w-full max-w-md">
           <LoadingState label="Verifying administrator session..." />
         </div>
@@ -17,7 +17,7 @@ export function AdminRouteGuard() {
   }
 
   if (!isAuthenticated || !isAdmin) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
 
   return <Outlet />;

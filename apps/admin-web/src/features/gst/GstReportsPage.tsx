@@ -138,19 +138,19 @@ export function GstReportsPage() {
         description="GSTR-1 & GSTR-3B preparation figures, HSN/SAC breakdown, invoice register, credit notes, and effective-dated GST rates."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-[#B8C4D9]">
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-copy">
               <span>Period</span>
               <input
                 type="month"
                 value={period}
                 onChange={(e) => setPeriod(e.target.value)}
-                className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-1.5 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="rounded-lg border border-edge bg-field px-3 py-1.5 text-xs text-ink focus:border-link focus:outline-none"
               />
             </label>
             <button
               type="button"
               onClick={() => void handleExportCsv()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Download className="h-3.5 w-3.5" />
               Export HSN CSV
@@ -159,7 +159,7 @@ export function GstReportsPage() {
               type="button"
               disabled={preparing}
               onClick={() => void handlePreparePeriod()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-1.5 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-action-hover disabled:opacity-50"
             >
               <CheckCircle className="h-3.5 w-3.5" />
               {preparing ? 'Preparing...' : 'Mark Period Prepared'}
@@ -171,14 +171,14 @@ export function GstReportsPage() {
       {/* Explicit Non-Filing Disclaimer Banner */}
       <div
         role="note"
-        className="mb-6 flex items-start gap-3 rounded-xl border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-4 py-3 text-[#F2F5FC]"
+        className="mb-6 flex items-start gap-3 rounded-xl border border-link/35 bg-tint px-4 py-3 text-ink"
       >
-        <FileWarning className="mt-0.5 h-5 w-5 shrink-0 text-[#E7BB58]" />
+        <FileWarning className="mt-0.5 h-5 w-5 shrink-0 text-link" />
         <div>
-          <div className="text-sm font-bold text-[#E7BB58]">
+          <div className="text-sm font-bold text-link">
             Report Preparation Only — Does not file automatically on GSTN
           </div>
-          <p className="mt-0.5 text-xs text-[#B8C4D9]">
+          <p className="mt-0.5 text-xs text-copy">
             All GSTR-1 and GSTR-3B summaries generated below are preparation worksheets compiled
             from synchronized POS invoices and credit notes. Review with your Chartered Accountant
             before filing on the GST portal.
@@ -187,7 +187,7 @@ export function GstReportsPage() {
       </div>
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -218,38 +218,38 @@ export function GstReportsPage() {
 
               {/* GSTR-1 & GSTR-3B Preparation Summary Cards */}
               <section className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
+                <div className="rounded-xl border border-line bg-panel p-5">
                   <div className="mb-2 flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                    <h2 className="text-sm font-semibold text-ink">
                       GSTR-1 Preparation Summary ({report.periodYm})
                     </h2>
                     <StatusPill tone="amber">Preparation Only</StatusPill>
                   </div>
-                  <p className="mb-4 text-xs text-[#8295C1]">
+                  <p className="mb-4 text-xs text-muted">
                     {report.gstr1Preparation.disclaimer}
                   </p>
-                  <dl className="space-y-2 rounded-lg border border-[#344158] bg-[#202B40] p-3.5 text-xs">
+                  <dl className="space-y-2 rounded-lg border border-line bg-surface p-3.5 text-xs">
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">B2C (Small) Active Invoices</dt>
-                      <dd className="tabular-nums font-semibold text-[#F2F5FC]">
+                      <dt className="text-muted">B2C (Small) Active Invoices</dt>
+                      <dd className="tabular-nums font-semibold text-ink">
                         {report.gstr1Preparation.b2cSmallSupplies.invoiceCount}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">Credit Notes Issued</dt>
-                      <dd className="tabular-nums font-semibold text-[#F2F5FC]">
+                      <dt className="text-muted">Credit Notes Issued</dt>
+                      <dd className="tabular-nums font-semibold text-ink">
                         {report.gstr1Preparation.creditNotesCount}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">B2C Net Taxable</dt>
-                      <dd className="font-semibold text-[#E7BB58]">
+                      <dt className="text-muted">B2C Net Taxable</dt>
+                      <dd className="font-semibold text-link">
                         <MoneyText paise={report.gstr1Preparation.b2cSmallSupplies.taxablePaise} />
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">CGST + SGST + IGST</dt>
-                      <dd className="font-semibold text-[#F2F5FC]">
+                      <dt className="text-muted">CGST + SGST + IGST</dt>
+                      <dd className="font-semibold text-ink">
                         <MoneyText paise={report.gstr1Preparation.b2cSmallSupplies.cgstPaise} /> +{' '}
                         <MoneyText paise={report.gstr1Preparation.b2cSmallSupplies.sgstPaise} /> +{' '}
                         <MoneyText paise={report.gstr1Preparation.b2cSmallSupplies.igstPaise} />
@@ -258,44 +258,44 @@ export function GstReportsPage() {
                   </dl>
                 </div>
 
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
+                <div className="rounded-xl border border-line bg-panel p-5">
                   <div className="mb-2 flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                    <h2 className="text-sm font-semibold text-ink">
                       GSTR-3B Table 3.1(a) Summary ({report.periodYm})
                     </h2>
                     <StatusPill tone="amber">Preparation Only</StatusPill>
                   </div>
-                  <p className="mb-4 text-xs text-[#8295C1]">
+                  <p className="mb-4 text-xs text-muted">
                     {report.gstr3bPreparation.disclaimer}
                   </p>
-                  <dl className="space-y-2 rounded-lg border border-[#344158] bg-[#202B40] p-3.5 text-xs">
+                  <dl className="space-y-2 rounded-lg border border-line bg-surface p-3.5 text-xs">
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">Outward Taxable Supplies</dt>
-                      <dd className="font-semibold text-[#E7BB58]">
+                      <dt className="text-muted">Outward Taxable Supplies</dt>
+                      <dd className="font-semibold text-link">
                         <MoneyText
                           paise={report.gstr3bPreparation.table3_1_a_outwardTaxable.taxablePaise}
                         />
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">Central Tax (CGST)</dt>
-                      <dd className="font-semibold text-[#F2F5FC]">
+                      <dt className="text-muted">Central Tax (CGST)</dt>
+                      <dd className="font-semibold text-ink">
                         <MoneyText
                           paise={report.gstr3bPreparation.table3_1_a_outwardTaxable.cgstPaise}
                         />
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">State/UT Tax (SGST)</dt>
-                      <dd className="font-semibold text-[#F2F5FC]">
+                      <dt className="text-muted">State/UT Tax (SGST)</dt>
+                      <dd className="font-semibold text-ink">
                         <MoneyText
                           paise={report.gstr3bPreparation.table3_1_a_outwardTaxable.sgstPaise}
                         />
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#8295C1]">Integrated Tax (IGST) / Cess</dt>
-                      <dd className="font-semibold text-[#F2F5FC]">
+                      <dt className="text-muted">Integrated Tax (IGST) / Cess</dt>
+                      <dd className="font-semibold text-ink">
                         <MoneyText
                           paise={report.gstr3bPreparation.table3_1_a_outwardTaxable.igstPaise}
                         />{' '}
@@ -310,8 +310,8 @@ export function GstReportsPage() {
               </section>
 
               {/* HSN / SAC Summary */}
-              <section className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-                <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">HSN / SAC Summary</h2>
+              <section className="rounded-xl border border-line bg-panel p-5">
+                <h2 className="mb-3 text-sm font-semibold text-ink">HSN / SAC Summary</h2>
                 {report.hsnSummary.length === 0 ? (
                   <EmptyState
                     title="No HSN/SAC tax entries in this month"
@@ -320,7 +320,7 @@ export function GstReportsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-[#344158] text-[#B8C4D9]">
+                      <thead className="border-b border-line text-copy">
                         <tr>
                           <th className="py-2 font-semibold">HSN / SAC</th>
                           <th className="py-2 text-right font-semibold">Taxable Value</th>
@@ -329,22 +329,22 @@ export function GstReportsPage() {
                           <th className="py-2 text-right font-semibold">IGST</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#344158]">
+                      <tbody className="divide-y divide-line">
                         {report.hsnSummary.map((h) => (
-                          <tr key={h.hsnSacCode} className="hover:bg-[#202B40]">
-                            <td className="py-2 font-mono font-semibold text-[#F2F5FC]">
+                          <tr key={h.hsnSacCode} className="hover:bg-surface">
+                            <td className="py-2 font-mono font-semibold text-ink">
                               {h.hsnSacCode}
                             </td>
-                            <td className="py-2 text-right text-[#E7BB58]">
+                            <td className="py-2 text-right text-link">
                               <MoneyText paise={h.taxablePaise} />
                             </td>
-                            <td className="py-2 text-right text-[#B8C4D9]">
+                            <td className="py-2 text-right text-copy">
                               <MoneyText paise={h.cgstPaise} />
                             </td>
-                            <td className="py-2 text-right text-[#B8C4D9]">
+                            <td className="py-2 text-right text-copy">
                               <MoneyText paise={h.sgstPaise} />
                             </td>
-                            <td className="py-2 text-right text-[#B8C4D9]">
+                            <td className="py-2 text-right text-copy">
                               <MoneyText paise={h.igstPaise} />
                             </td>
                           </tr>
@@ -357,13 +357,13 @@ export function GstReportsPage() {
 
               {/* Invoice-wise GST Register & Credit Notes */}
               <section className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-                  <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+                <div className="rounded-xl border border-line bg-panel p-5">
+                  <h2 className="mb-3 text-sm font-semibold text-ink">
                     Invoice-wise GST Register ({report.invoiceRegister.length})
                   </h2>
                   <div className="max-h-80 overflow-y-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-[#344158] text-[#B8C4D9]">
+                      <thead className="border-b border-line text-copy">
                         <tr>
                           <th className="py-2">Invoice #</th>
                           <th className="py-2">Status</th>
@@ -372,29 +372,29 @@ export function GstReportsPage() {
                           <th className="py-2 text-right">Total</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#344158]">
+                      <tbody className="divide-y divide-line">
                         {report.invoiceRegister.map((inv) => (
-                          <tr key={inv.id} className="hover:bg-[#202B40]">
-                            <td className="py-2 font-mono font-semibold text-[#F2F5FC]">
+                          <tr key={inv.id} className="hover:bg-surface">
+                            <td className="py-2 font-mono font-semibold text-ink">
                               {inv.invoiceNumber}
                             </td>
-                            <td className="py-2 text-[#B8C4D9]">{inv.status}</td>
-                            <td className="py-2 text-right text-[#B8C4D9]">
+                            <td className="py-2 text-copy">{inv.status}</td>
+                            <td className="py-2 text-right text-copy">
                               <MoneyText paise={inv.taxablePaise} />
                             </td>
-                            <td className="py-2 text-right text-[#B8C4D9]">
+                            <td className="py-2 text-right text-copy">
                               <MoneyText
                                 paise={inv.cgstPaise + inv.sgstPaise + inv.igstPaise}
                               />
                             </td>
-                            <td className="py-2 text-right font-semibold text-[#E7BB58]">
+                            <td className="py-2 text-right font-semibold text-link">
                               <MoneyText paise={inv.grandTotalPaise} />
                             </td>
                           </tr>
                         ))}
                         {report.invoiceRegister.length === 0 && (
                           <tr>
-                            <td colSpan={5} className="py-4 text-center text-[#8295C1]">
+                            <td colSpan={5} className="py-4 text-center text-muted">
                               No invoices issued in {report.periodYm}.
                             </td>
                           </tr>
@@ -404,13 +404,13 @@ export function GstReportsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-                  <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+                <div className="rounded-xl border border-line bg-panel p-5">
+                  <h2 className="mb-3 text-sm font-semibold text-ink">
                     Credit Notes ({report.creditNotes.length})
                   </h2>
                   <div className="max-h-80 overflow-y-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-[#344158] text-[#B8C4D9]">
+                      <thead className="border-b border-line text-copy">
                         <tr>
                           <th className="py-2">Credit Note #</th>
                           <th className="py-2">Issued</th>
@@ -418,24 +418,24 @@ export function GstReportsPage() {
                           <th className="py-2 text-right">Total</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#344158]">
+                      <tbody className="divide-y divide-line">
                         {report.creditNotes.map((cn) => (
-                          <tr key={cn.id} className="hover:bg-[#202B40]">
-                            <td className="py-2 font-mono font-semibold text-rose-300">
+                          <tr key={cn.id} className="hover:bg-surface">
+                            <td className="py-2 font-mono font-semibold text-danger">
                               {cn.creditNoteNumber}
                             </td>
-                            <td className="py-2 text-[#8295C1]">{formatDateTime(cn.issuedAt)}</td>
-                            <td className="py-2 text-right text-[#B8C4D9]">
+                            <td className="py-2 text-muted">{formatDateTime(cn.issuedAt)}</td>
+                            <td className="py-2 text-right text-copy">
                               <MoneyText paise={cn.taxablePaise} />
                             </td>
-                            <td className="py-2 text-right font-semibold text-[#F2F5FC]">
+                            <td className="py-2 text-right font-semibold text-ink">
                               <MoneyText paise={cn.totalPaise} />
                             </td>
                           </tr>
                         ))}
                         {report.creditNotes.length === 0 && (
                           <tr>
-                            <td colSpan={4} className="py-4 text-center text-[#8295C1]">
+                            <td colSpan={4} className="py-4 text-center text-muted">
                               No credit notes issued in {report.periodYm}.
                             </td>
                           </tr>
@@ -449,13 +449,13 @@ export function GstReportsPage() {
           )}
 
           {/* Configurable Tax Categories & Effective-Dated Rates */}
-          <section className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
+          <section className="rounded-xl border border-line bg-panel p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                <h2 className="text-sm font-semibold text-ink">
                   Tax Categories &amp; Effective-Dated Rates (Configurable)
                 </h2>
-                <p className="text-xs text-[#8295C1]">
+                <p className="text-xs text-muted">
                   All GST percentages are stored as basis points and pushed to POS terminals via
                   CONFIG_UPDATE.
                 </p>
@@ -464,7 +464,7 @@ export function GstReportsPage() {
                 <button
                   type="button"
                   onClick={() => void load()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-edge bg-raised px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-field"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Reload
@@ -472,7 +472,7 @@ export function GstReportsPage() {
                 <button
                   type="button"
                   onClick={() => setCatOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#243E8C] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#2E4FA8]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   New Tax Category
@@ -484,12 +484,12 @@ export function GstReportsPage() {
               {taxCategories.map((tc) => (
                 <div
                   key={tc.id}
-                  className="rounded-lg border border-[#344158] bg-[#202B40] p-4 text-xs"
+                  className="rounded-lg border border-line bg-surface p-4 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="font-semibold text-[#F2F5FC]">{tc.name}</span>{' '}
-                      <span className="font-mono text-[#8295C1]">· HSN {tc.hsnSacCode}</span>{' '}
+                      <span className="font-semibold text-ink">{tc.name}</span>{' '}
+                      <span className="font-mono text-muted">· HSN {tc.hsnSacCode}</span>{' '}
                       <StatusPill tone={tc.isTaxInclusive ? 'sky' : 'slate'}>
                         {tc.isTaxInclusive ? 'Tax Inclusive' : 'Tax Exclusive'}
                       </StatusPill>
@@ -500,20 +500,20 @@ export function GstReportsPage() {
                         setRateTarget(tc);
                         setRateEffectiveFrom(new Date().toISOString().slice(0, 16));
                       }}
-                      className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                      className="rounded-lg border border-edge bg-raised px-2.5 py-1 font-semibold text-ink hover:bg-field"
                     >
                       + Add Effective Rate
                     </button>
                   </div>
 
-                  <div className="mt-2.5 space-y-1 border-t border-[#344158] pt-2">
+                  <div className="mt-2.5 space-y-1 border-t border-line pt-2">
                     {tc.rates.map((r) => (
                       <div key={r.id} className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#B8C4D9]">
+                        <span className="font-medium text-copy">
                           CGST {formatBps(r.cgstBps)} + SGST {formatBps(r.sgstBps)} | IGST{' '}
                           {formatBps(r.igstBps)}
                         </span>
-                        <span className="text-[#8295C1]">
+                        <span className="text-muted">
                           Effective from {formatDateTime(r.effectiveFrom)}
                         </span>
                       </div>
@@ -534,27 +534,27 @@ export function GstReportsPage() {
       >
         <form onSubmit={handleCreateCategory} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Category Name</label>
+            <label className="mb-1 block font-semibold text-copy">Category Name</label>
             <input
               type="text"
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
               placeholder="Beverages 12%"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">HSN / SAC Code</label>
+            <label className="mb-1 block font-semibold text-copy">HSN / SAC Code</label>
             <input
               type="text"
               value={catHsn}
               onChange={(e) => setCatHsn(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
-          <label className="flex items-center gap-2 font-medium text-[#B8C4D9]">
+          <label className="flex items-center gap-2 font-medium text-copy">
             <input
               type="checkbox"
               checked={catInclusive}
@@ -564,35 +564,35 @@ export function GstReportsPage() {
           </label>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">CGST (%)</label>
+              <label className="mb-1 block font-semibold text-copy">CGST (%)</label>
               <input
                 type="number"
                 step="0.01"
                 value={catCgstPct}
                 onChange={(e) => setCatCgstPct(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-2.5 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">SGST (%)</label>
+              <label className="mb-1 block font-semibold text-copy">SGST (%)</label>
               <input
                 type="number"
                 step="0.01"
                 value={catSgstPct}
                 onChange={(e) => setCatSgstPct(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-2.5 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">IGST (%)</label>
+              <label className="mb-1 block font-semibold text-copy">IGST (%)</label>
               <input
                 type="number"
                 step="0.01"
                 value={catIgstPct}
                 onChange={(e) => setCatIgstPct(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-2.5 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
@@ -601,14 +601,14 @@ export function GstReportsPage() {
             <button
               type="button"
               onClick={() => setCatOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingTax}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {savingTax ? 'Saving...' : 'Create Tax Category'}
             </button>
@@ -625,46 +625,46 @@ export function GstReportsPage() {
         <form onSubmit={handleAddRate} className="space-y-3 text-xs">
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">CGST (%)</label>
+              <label className="mb-1 block font-semibold text-copy">CGST (%)</label>
               <input
                 type="number"
                 step="0.01"
                 value={rateCgstPct}
                 onChange={(e) => setRateCgstPct(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-2.5 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">SGST (%)</label>
+              <label className="mb-1 block font-semibold text-copy">SGST (%)</label>
               <input
                 type="number"
                 step="0.01"
                 value={rateSgstPct}
                 onChange={(e) => setRateSgstPct(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-2.5 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">IGST (%)</label>
+              <label className="mb-1 block font-semibold text-copy">IGST (%)</label>
               <input
                 type="number"
                 step="0.01"
                 value={rateIgstPct}
                 onChange={(e) => setRateIgstPct(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-2.5 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Effective From</label>
+            <label className="mb-1 block font-semibold text-copy">Effective From</label>
             <input
               type="datetime-local"
               value={rateEffectiveFrom}
               onChange={(e) => setRateEffectiveFrom(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
@@ -672,14 +672,14 @@ export function GstReportsPage() {
             <button
               type="button"
               onClick={() => setRateTarget(null)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingTax}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {savingTax ? 'Saving...' : 'Save Rate'}
             </button>
@@ -703,16 +703,16 @@ function SummaryBox({
     <div
       className={`rounded-xl border p-4 ${
         highlight
-          ? 'border-[#E7BB58]/40 bg-[#243E8C]/35'
-          : 'border-[#344158] bg-[#1A2539]'
+          ? 'border-link/40 bg-surface'
+          : 'border-line bg-panel'
       }`}
     >
-      <div className={`text-xs font-medium ${highlight ? 'text-[#B8C4D9]' : 'text-[#8295C1]'}`}>
+      <div className={`text-xs font-medium ${highlight ? 'text-copy' : 'text-muted'}`}>
         {label}
       </div>
       <div
         className={`mt-1 text-lg font-bold ${
-          highlight ? 'text-[#E7BB58]' : 'text-[#F2F5FC]'
+          highlight ? 'text-link' : 'text-ink'
         }`}
       >
         <MoneyText paise={paise} />

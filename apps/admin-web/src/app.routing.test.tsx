@@ -271,7 +271,7 @@ describe('Admin Portal routing & navigation', () => {
 
       await waitFor(
         () => {
-          expect(screen.getByText('Executive Operations Dashboard')).toBeTruthy();
+          expect(screen.getByRole('heading', { name: 'Store overview' })).toBeTruthy();
         },
         { timeout: 10000 },
       );

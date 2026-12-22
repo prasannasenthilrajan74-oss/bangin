@@ -271,7 +271,7 @@ export function InventoryPage() {
                 setAdjReason('');
                 setAdjModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Sliders className="h-3.5 w-3.5" />
               Adjust / Wastage
@@ -290,7 +290,7 @@ export function InventoryPage() {
                 );
                 setPurchModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <ShoppingCart className="h-3.5 w-3.5" />
               Record Purchase
@@ -298,7 +298,7 @@ export function InventoryPage() {
             <button
               type="button"
               onClick={() => setSupModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Supplier
@@ -306,7 +306,7 @@ export function InventoryPage() {
             <button
               type="button"
               onClick={() => setIngModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-1.5 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Ingredient
@@ -316,17 +316,17 @@ export function InventoryPage() {
       />
 
       {lowStockCount > 0 && (
-        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-2.5 text-xs font-medium text-rose-200">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-300" />
+        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-2.5 text-xs font-medium text-danger">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-danger" />
           <span>
-            <strong className="font-semibold text-rose-100">{lowStockCount} ingredient(s)</strong> are at or
+            <strong className="font-semibold text-danger">{lowStockCount} ingredient(s)</strong> are at or
             below their configured reorder level.
           </span>
         </div>
       )}
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -337,7 +337,7 @@ export function InventoryPage() {
       )}
 
       {/* Sub-navigation Tabs */}
-      <div className="mb-5 flex flex-wrap gap-2 border-b border-[#344158] pb-3">
+      <div className="mb-5 flex flex-wrap gap-2 border-b border-line pb-3">
         {(
           [
             ['ingredients', `Ingredients (${ingredients.length})`],
@@ -352,8 +352,8 @@ export function InventoryPage() {
             onClick={() => setTab(key)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               tab === key
-                ? 'bg-[#243E8C] text-[#F2F5FC]'
-                : 'border border-[#344158] bg-[#1A2539] text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
+                ? 'bg-tint text-link'
+                : 'border border-line bg-panel text-copy hover:bg-surface hover:text-ink'
             }`}
           >
             {label}
@@ -372,9 +372,9 @@ export function InventoryPage() {
                 description="Add raw ingredients like chicken, oil, flour, or syrups to track stock and recipes."
               />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+              <div className="overflow-hidden rounded-xl border border-line bg-panel">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#344158] bg-[#202B40] font-semibold text-[#B8C4D9]">
+                  <thead className="border-b border-line bg-surface font-semibold text-copy">
                     <tr>
                       <th className="px-4 py-3">Ingredient</th>
                       <th className="px-4 py-3">Unit</th>
@@ -384,18 +384,18 @@ export function InventoryPage() {
                       <th className="px-4 py-3">Stock Health</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#344158]">
+                  <tbody className="divide-y divide-line">
                     {ingredients.map((ing) => (
-                      <tr key={ing.id} className="hover:bg-[#202B40]">
-                        <td className="px-4 py-3 font-semibold text-[#F2F5FC]">{ing.name}</td>
-                        <td className="px-4 py-3 font-mono text-[#8295C1]">{ing.unit}</td>
-                        <td className="tabular-nums px-4 py-3 text-right font-semibold text-[#F2F5FC]">
+                      <tr key={ing.id} className="hover:bg-surface">
+                        <td className="px-4 py-3 font-semibold text-ink">{ing.name}</td>
+                        <td className="px-4 py-3 font-mono text-muted">{ing.unit}</td>
+                        <td className="tabular-nums px-4 py-3 text-right font-semibold text-ink">
                           {ing.currentStockNum}
                         </td>
-                        <td className="tabular-nums px-4 py-3 text-right text-[#B8C4D9]">
+                        <td className="tabular-nums px-4 py-3 text-right text-copy">
                           {ing.reorderLevelNum}
                         </td>
-                        <td className="px-4 py-3 text-right text-[#E7BB58]">
+                        <td className="px-4 py-3 text-right text-link">
                           <MoneyText paise={ing.avgCostPaisePerUnit} />
                         </td>
                         <td className="px-4 py-3">
@@ -419,9 +419,9 @@ export function InventoryPage() {
                 description="Add your poultry, packaging, and dry goods vendors before recording purchases."
               />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+              <div className="overflow-hidden rounded-xl border border-line bg-panel">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#344158] bg-[#202B40] font-semibold text-[#B8C4D9]">
+                  <thead className="border-b border-line bg-surface font-semibold text-copy">
                     <tr>
                       <th className="px-4 py-3">Supplier Name</th>
                       <th className="px-4 py-3">Phone</th>
@@ -429,13 +429,13 @@ export function InventoryPage() {
                       <th className="px-4 py-3">Address</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#344158]">
+                  <tbody className="divide-y divide-line">
                     {suppliers.map((s) => (
-                      <tr key={s.id} className="hover:bg-[#202B40]">
-                        <td className="px-4 py-3 font-semibold text-[#F2F5FC]">{s.name}</td>
-                        <td className="px-4 py-3 text-[#B8C4D9]">{s.phone ?? '—'}</td>
-                        <td className="px-4 py-3 font-mono text-[#B8C4D9]">{s.gstin ?? '—'}</td>
-                        <td className="px-4 py-3 text-[#8295C1]">{s.address ?? '—'}</td>
+                      <tr key={s.id} className="hover:bg-surface">
+                        <td className="px-4 py-3 font-semibold text-ink">{s.name}</td>
+                        <td className="px-4 py-3 text-copy">{s.phone ?? '—'}</td>
+                        <td className="px-4 py-3 font-mono text-copy">{s.gstin ?? '—'}</td>
+                        <td className="px-4 py-3 text-muted">{s.address ?? '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -450,9 +450,9 @@ export function InventoryPage() {
                 description="Purchases, sale deductions, manual adjustments, and wastage entries appear here."
               />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+              <div className="overflow-hidden rounded-xl border border-line bg-panel">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#344158] bg-[#202B40] font-semibold text-[#B8C4D9]">
+                  <thead className="border-b border-line bg-surface font-semibold text-copy">
                     <tr>
                       <th className="px-4 py-3">Timestamp</th>
                       <th className="px-4 py-3">Ingredient</th>
@@ -461,16 +461,16 @@ export function InventoryPage() {
                       <th className="px-4 py-3">Notes / Reference</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#344158]">
+                  <tbody className="divide-y divide-line">
                     {movements.map((m) => {
                       const ing = ingMap.get(m.ingredientId);
                       const deltaNum = Number(m.quantityDelta);
                       return (
-                        <tr key={m.id} className="hover:bg-[#202B40]">
-                          <td className="px-4 py-3 text-[#8295C1]">
+                        <tr key={m.id} className="hover:bg-surface">
+                          <td className="px-4 py-3 text-muted">
                             {formatDateTime(m.createdAt)}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-[#F2F5FC]">
+                          <td className="px-4 py-3 font-semibold text-ink">
                             {ing ? `${ing.name} (${ing.unit})` : m.ingredientId}
                           </td>
                           <td className="px-4 py-3">
@@ -488,12 +488,12 @@ export function InventoryPage() {
                           </td>
                           <td
                             className={`tabular-nums px-4 py-3 text-right font-semibold ${
-                              deltaNum < 0 ? 'text-rose-300' : 'text-emerald-300'
+                              deltaNum < 0 ? 'text-danger' : 'text-good'
                             }`}
                           >
                             {deltaNum > 0 ? `+${deltaNum}` : deltaNum}
                           </td>
-                          <td className="px-4 py-3 text-[#B8C4D9]">{m.notes ?? '—'}</td>
+                          <td className="px-4 py-3 text-copy">{m.notes ?? '—'}</td>
                         </tr>
                       );
                     })}
@@ -506,25 +506,25 @@ export function InventoryPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <form
                 onSubmit={handleSaveRecipe}
-                className="space-y-4 rounded-xl border border-[#344158] bg-[#1A2539] p-5 text-xs"
+                className="space-y-4 rounded-xl border border-line bg-panel p-5 text-xs"
               >
                 <div className="flex items-center gap-2">
-                  <Utensils className="h-4 w-4 text-[#E7BB58]" />
-                  <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                  <Utensils className="h-4 w-4 text-link" />
+                  <h2 className="text-sm font-semibold text-ink">
                     Configurable Recipe Builder
                   </h2>
                 </div>
-                <p className="text-[#8295C1]">
+                <p className="text-muted">
                   Map a product (and optional portion variant) to exact ingredient quantities
                   deducted automatically when synced POS invoices are ingested.
                 </p>
 
                 <div>
-                  <label className="mb-1 block font-semibold text-[#B8C4D9]">Menu Product</label>
+                  <label className="mb-1 block font-semibold text-copy">Menu Product</label>
                   <select
                     value={recipeProductId}
                     onChange={(e) => loadProductRecipeIntoBuilder(e.target.value)}
-                    className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                    className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                     required
                   >
                     <option value="">Select product...</option>
@@ -538,13 +538,13 @@ export function InventoryPage() {
 
                 {selectedRecipeProduct && selectedRecipeProduct.variants.length > 0 && (
                   <div>
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">
+                    <label className="mb-1 block font-semibold text-copy">
                       Variant (optional — leave blank for all variants)
                     </label>
                     <select
                       value={recipeVariantId}
                       onChange={(e) => setRecipeVariantId(e.target.value)}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                     >
                       <option value="">All Variants / Base Product</option>
                       {selectedRecipeProduct.variants.map((v) => (
@@ -558,7 +558,7 @@ export function InventoryPage() {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#B8C4D9]">Ingredient Deductions</span>
+                    <span className="font-semibold text-copy">Ingredient Deductions</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -571,7 +571,7 @@ export function InventoryPage() {
                           },
                         ])
                       }
-                      className="rounded border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                      className="rounded border border-edge bg-raised px-2.5 py-1 font-semibold text-ink hover:bg-field"
                     >
                       + Add Ingredient Line
                     </button>
@@ -594,7 +594,7 @@ export function InventoryPage() {
                             ),
                           );
                         }}
-                        className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC]"
+                        className="rounded border border-edge bg-field px-2 py-1.5 text-ink"
                       >
                         {ingredients.map((ing) => (
                           <option key={ing.id} value={ing.id}>
@@ -614,7 +614,7 @@ export function InventoryPage() {
                             ),
                           )
                         }
-                        className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC] tabular-nums"
+                        className="rounded border border-edge bg-field px-2 py-1.5 text-ink tabular-nums"
                       />
                       <select
                         value={line.unit}
@@ -625,7 +625,7 @@ export function InventoryPage() {
                             ),
                           )
                         }
-                        className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC]"
+                        className="rounded border border-edge bg-field px-2 py-1.5 text-ink"
                       >
                         {(['KG', 'G', 'L', 'ML', 'PCS'] as const).map((u) => (
                           <option key={u} value={u}>
@@ -640,34 +640,34 @@ export function InventoryPage() {
                 <button
                   type="submit"
                   disabled={!recipeProductId || submitting}
-                  className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E] disabled:opacity-50"
+                  className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover disabled:opacity-50"
                 >
                   {submitting ? 'Saving Recipe...' : 'Save Recipe Mapping'}
                 </button>
               </form>
 
-              <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5 text-xs">
-                <h3 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+              <div className="rounded-xl border border-line bg-panel p-5 text-xs">
+                <h3 className="mb-3 text-sm font-semibold text-ink">
                   Configured Product Recipes ({recipes.length})
                 </h3>
                 {recipes.length === 0 ? (
-                  <p className="text-[#8295C1]">No recipe deduction rules configured yet.</p>
+                  <p className="text-muted">No recipe deduction rules configured yet.</p>
                 ) : (
-                  <div className="divide-y divide-[#344158]">
+                  <div className="divide-y divide-line">
                     {recipes.map((r) => {
                       const prod = prodMap.get(r.productId);
                       const ing = ingMap.get(r.ingredientId);
                       return (
                         <div key={r.id} className="flex items-center justify-between py-2.5">
                           <div>
-                            <div className="font-semibold text-[#F2F5FC]">
+                            <div className="font-semibold text-ink">
                               {prod?.name ?? r.productId}
                             </div>
-                            <div className="text-[11px] text-[#8295C1]">
+                            <div className="text-[11px] text-muted">
                               Deducts: {ing?.name ?? r.ingredientId}
                             </div>
                           </div>
-                          <span className="tabular-nums font-mono font-semibold text-[#E7BB58]">
+                          <span className="tabular-nums font-mono font-semibold text-link">
                             {Number(r.quantityPerSale)} {r.unit}
                           </span>
                         </div>
@@ -689,23 +689,23 @@ export function InventoryPage() {
       >
         <form onSubmit={handleCreateIngredient} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Ingredient Name</label>
+            <label className="mb-1 block font-semibold text-copy">Ingredient Name</label>
             <input
               type="text"
               value={ingName}
               onChange={(e) => setIngName(e.target.value)}
               placeholder="Boneless Chicken"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
               required
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Unit</label>
+              <label className="mb-1 block font-semibold text-copy">Unit</label>
               <select
                 value={ingUnit}
                 onChange={(e) => setIngUnit(e.target.value as InventoryUnit)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               >
                 <option value="KG">KG</option>
                 <option value="G">G</option>
@@ -715,39 +715,39 @@ export function InventoryPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">
+              <label className="mb-1 block font-semibold text-copy">
                 Avg Cost / Unit (INR)
               </label>
               <input
                 type="text"
                 value={ingAvgCostRupees}
                 onChange={(e) => setIngAvgCostRupees(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink tabular-nums focus:border-link focus:outline-none"
                 required
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Initial Stock</label>
+              <label className="mb-1 block font-semibold text-copy">Initial Stock</label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
                 value={ingInitStock}
                 onChange={(e) => setIngInitStock(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink tabular-nums focus:border-link focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Reorder Level</label>
+              <label className="mb-1 block font-semibold text-copy">Reorder Level</label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
                 value={ingReorder}
                 onChange={(e) => setIngReorder(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink tabular-nums focus:border-link focus:outline-none"
               />
             </div>
           </div>
@@ -755,14 +755,14 @@ export function InventoryPage() {
             <button
               type="button"
               onClick={() => setIngModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {submitting ? 'Saving...' : 'Save Ingredient'}
             </button>
@@ -774,56 +774,56 @@ export function InventoryPage() {
       <Modal open={supModalOpen} onClose={() => setSupModalOpen(false)} title="Add Supplier">
         <form onSubmit={handleCreateSupplier} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Supplier Name</label>
+            <label className="mb-1 block font-semibold text-copy">Supplier Name</label>
             <input
               type="text"
               value={supName}
               onChange={(e) => setSupName(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Phone</label>
+              <label className="mb-1 block font-semibold text-copy">Phone</label>
               <input
                 type="text"
                 value={supPhone}
                 onChange={(e) => setSupPhone(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">GSTIN</label>
+              <label className="mb-1 block font-semibold text-copy">GSTIN</label>
               <input
                 type="text"
                 value={supGstin}
                 onChange={(e) => setSupGstin(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink focus:border-link focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Address</label>
+            <label className="mb-1 block font-semibold text-copy">Address</label>
             <textarea
               value={supAddress}
               onChange={(e) => setSupAddress(e.target.value)}
               rows={2}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setSupModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {submitting ? 'Saving...' : 'Save Supplier'}
             </button>
@@ -842,11 +842,11 @@ export function InventoryPage() {
         <form onSubmit={handleRecordPurchase} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Supplier</label>
+              <label className="mb-1 block font-semibold text-copy">Supplier</label>
               <select
                 value={purchSupplierId}
                 onChange={(e) => setPurchSupplierId(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               >
                 <option value="">Select supplier...</option>
@@ -858,12 +858,12 @@ export function InventoryPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Bill Number</label>
+              <label className="mb-1 block font-semibold text-copy">Bill Number</label>
               <input
                 type="text"
                 value={purchBillNo}
                 onChange={(e) => setPurchBillNo(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
@@ -871,29 +871,29 @@ export function InventoryPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Purchase Date</label>
+              <label className="mb-1 block font-semibold text-copy">Purchase Date</label>
               <input
                 type="date"
                 value={purchDate}
                 onChange={(e) => setPurchDate(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Notes</label>
+              <label className="mb-1 block font-semibold text-copy">Notes</label>
               <input
                 type="text"
                 value={purchNotes}
                 onChange={(e) => setPurchNotes(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="space-y-2 rounded-lg border border-[#344158] bg-[#202B40] p-3">
+          <div className="space-y-2 rounded-lg border border-line bg-surface p-3">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-[#F2F5FC]">Purchase Line Items</span>
+              <span className="font-semibold text-ink">Purchase Line Items</span>
               <button
                 type="button"
                 onClick={() =>
@@ -902,7 +902,7 @@ export function InventoryPage() {
                     { ingredientId: ingredients[0]?.id ?? '', quantity: '1', unitCostRupees: '0' },
                   ])
                 }
-                className="rounded border border-[#46536A] bg-[#252F43] px-2 py-1 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                className="rounded border border-edge bg-raised px-2 py-1 font-semibold text-ink hover:bg-field"
               >
                 + Add Line
               </button>
@@ -918,7 +918,7 @@ export function InventoryPage() {
                       ),
                     )
                   }
-                  className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC]"
+                  className="rounded border border-edge bg-field px-2 py-1.5 text-ink"
                 >
                   {ingredients.map((ing) => (
                     <option key={ing.id} value={ing.id}>
@@ -939,7 +939,7 @@ export function InventoryPage() {
                     )
                   }
                   placeholder="Qty"
-                  className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums"
+                  className="rounded border border-edge bg-field px-2 py-1.5 text-ink placeholder:text-muted tabular-nums"
                 />
                 <input
                   type="text"
@@ -952,7 +952,7 @@ export function InventoryPage() {
                     )
                   }
                   placeholder="Unit Cost (INR)"
-                  className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums"
+                  className="rounded border border-edge bg-field px-2 py-1.5 text-ink placeholder:text-muted tabular-nums"
                 />
               </div>
             ))}
@@ -962,14 +962,14 @@ export function InventoryPage() {
             <button
               type="button"
               onClick={() => setPurchModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || purchItems.length === 0}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E] disabled:opacity-50"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover disabled:opacity-50"
             >
               {submitting ? 'Recording...' : 'Record Purchase'}
             </button>
@@ -985,22 +985,22 @@ export function InventoryPage() {
       >
         <form onSubmit={handleAdjustStock} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Movement Type</label>
+            <label className="mb-1 block font-semibold text-copy">Movement Type</label>
             <select
               value={adjType}
               onChange={(e) => setAdjType(e.target.value as 'ADJUSTMENT' | 'WASTAGE')}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             >
               <option value="WASTAGE">WASTAGE (Deducts &amp; estimates cost)</option>
               <option value="ADJUSTMENT">ADJUSTMENT (+ or - reconciliation)</option>
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Ingredient</label>
+            <label className="mb-1 block font-semibold text-copy">Ingredient</label>
             <select
               value={adjIngredientId}
               onChange={(e) => setAdjIngredientId(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             >
               {ingredients.map((ing) => (
@@ -1011,7 +1011,7 @@ export function InventoryPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">
+            <label className="mb-1 block font-semibold text-copy">
               {adjType === 'WASTAGE' ? 'Quantity Wasted (positive number)' : 'Quantity Delta (+ or -)'}
             </label>
             <input
@@ -1019,18 +1019,18 @@ export function InventoryPage() {
               step="0.01"
               value={adjDelta}
               onChange={(e) => setAdjDelta(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink tabular-nums focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Reason</label>
+            <label className="mb-1 block font-semibold text-copy">Reason</label>
             <input
               type="text"
               value={adjReason}
               onChange={(e) => setAdjReason(e.target.value)}
               placeholder="Spoilage / physical stock count correction"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
               required
             />
           </div>
@@ -1038,14 +1038,14 @@ export function InventoryPage() {
             <button
               type="button"
               onClick={() => setAdjModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {submitting ? 'Submitting...' : 'Submit Movement'}
             </button>

@@ -446,7 +446,7 @@ export function ProductsPage() {
                 setAddonError(null);
                 setAddonModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Layers className="h-3.5 w-3.5" />
               Add-ons &amp; Dips ({addons.length})
@@ -454,7 +454,7 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => setImportOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Upload className="h-3.5 w-3.5" />
               Import JSON/CSV
@@ -462,7 +462,7 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => void handleExportCatalog('json')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Download className="h-3.5 w-3.5" />
               Export JSON
@@ -470,7 +470,7 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => void handleExportCatalog('csv')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -478,7 +478,7 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={openCreateProduct}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-1.5 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Product
@@ -488,7 +488,7 @@ export function ProductsPage() {
       />
 
       {successNotice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {successNotice}
         </div>
       )}
@@ -499,22 +499,22 @@ export function ProductsPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="mb-6 grid gap-3 rounded-xl border border-[#344158] bg-[#1A2539] p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-3 rounded-xl border border-line bg-panel p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, SKU, HSN..."
-            className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-xs text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+            className="w-full rounded-lg border border-edge bg-field py-2 pr-3 pl-9 text-xs text-ink placeholder:text-muted focus:border-link focus:outline-none"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           aria-label="Filter by category"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         >
           <option value="">All Categories</option>
           {categories.map((c) => (
@@ -527,7 +527,7 @@ export function ProductsPage() {
           value={foodFilter}
           onChange={(e) => setFoodFilter(e.target.value)}
           aria-label="Filter by food type"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         >
           <option value="">All Food Types</option>
           <option value="VEG">VEG</option>
@@ -535,12 +535,12 @@ export function ProductsPage() {
           <option value="EGGETARIAN">EGGETARIAN</option>
           <option value="BEVERAGE">BEVERAGE</option>
         </select>
-        <label className="flex items-center gap-2 text-xs font-medium text-[#B8C4D9]">
+        <label className="flex items-center gap-2 text-xs font-medium text-copy">
           <input
             type="checkbox"
             checked={showInactive}
             onChange={(e) => setShowInactive(e.target.checked)}
-            className="rounded border-[#46536A]"
+            className="rounded border-edge"
           />
           Include deactivated products
         </label>
@@ -554,10 +554,10 @@ export function ProductsPage() {
           description="Add menu items manually or import from a verified Bangin' JSON/CSV menu template."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+        <div className="overflow-hidden rounded-xl border border-line bg-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#344158] bg-[#202B40] text-xs font-semibold text-[#B8C4D9]">
+              <thead className="border-b border-line bg-surface text-xs font-semibold text-copy">
                 <tr>
                   <th className="px-4 py-3">Product</th>
                   <th className="px-4 py-3">Category</th>
@@ -568,14 +568,14 @@ export function ProductsPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#344158] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {filteredProducts.map((p) => {
                   const imgSrc = resolveAssetUrl(p.imageUrl);
                   const combo = comboMap.get(p.id);
                   return (
                     <tr
                       key={p.id}
-                      className={`transition-colors hover:bg-[#202B40] ${!p.isActive ? 'opacity-65' : ''}`}
+                      className={`transition-colors hover:bg-surface ${!p.isActive ? 'opacity-65' : ''}`}
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -583,55 +583,55 @@ export function ProductsPage() {
                             <img
                               src={imgSrc}
                               alt={p.name}
-                              className="h-10 w-10 rounded-lg border border-[#344158] object-cover"
+                              className="h-10 w-10 rounded-lg border border-line object-cover"
                             />
                           ) : (
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-[#46536A] bg-[#35425A] text-[10px] font-semibold text-[#B8C4D9]">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-edge bg-edge text-[10px] font-semibold text-copy">
                               IMG
                             </div>
                           )}
                           <div>
-                            <div className="font-semibold text-[#F2F5FC]">
+                            <div className="font-semibold text-ink">
                               {p.name}
                               {p.isCombo && (
-                                <span className="ml-1.5 rounded border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#E7BB58]">
+                                <span className="ml-1.5 rounded border border-link/35 bg-tint px-1.5 py-0.5 text-[10px] font-bold text-link">
                                   COMBO
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#8295C1]">
+                            <div className="text-[11px] text-muted">
                               {p.sku ? `SKU: ${p.sku}` : 'No SKU'}
                               {!p.isActive && ' · DEACTIVATED'}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-[#B8C4D9]">
+                      <td className="px-4 py-3 text-copy">
                         {catNameById.get(p.categoryId) ?? '—'}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-col gap-1">
                           <StatusPill tone={foodTypeTone(p.foodType)}>{p.foodType}</StatusPill>
-                          <span className="font-mono text-[11px] text-[#8295C1]">
+                          <span className="font-mono text-[11px] text-muted">
                             HSN {p.hsnSacCode}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#E7BB58]">
+                      <td className="px-4 py-3 text-right font-semibold text-link">
                         <MoneyText paise={p.basePricePaise} />
                       </td>
                       <td className="px-4 py-3">
                         {p.variants.length > 0 && (
                           <div className="space-y-0.5">
                             {p.variants.map((v) => (
-                              <div key={v.id} className="text-[11px] text-[#B8C4D9]">
-                                {v.name}: <MoneyText paise={v.pricePaise} className="font-medium text-[#F2F5FC]" />
+                              <div key={v.id} className="text-[11px] text-copy">
+                                {v.name}: <MoneyText paise={v.pricePaise} className="font-medium text-ink" />
                               </div>
                             ))}
                           </div>
                         )}
                         {combo && combo.items.length > 0 && (
-                          <div className="mt-1 text-[11px] text-[#8295C1]">
+                          <div className="mt-1 text-[11px] text-muted">
                             Bundle:{' '}
                             {combo.items
                               .map(
@@ -642,7 +642,7 @@ export function ProductsPage() {
                           </div>
                         )}
                         {p.addonIds.length > 0 && (
-                          <div className="mt-0.5 text-[11px] text-[#8295C1]">
+                          <div className="mt-0.5 text-[11px] text-muted">
                             {p.addonIds.length} add-on(s) linked
                           </div>
                         )}
@@ -654,8 +654,8 @@ export function ProductsPage() {
                             onClick={() => void toggleAvailability(p)}
                             className={`w-fit rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                               p.isAvailable
-                                ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                                : 'border-[#E7BB58]/35 bg-[#E7BB58]/15 text-[#E7BB58]'
+                                ? 'border-emerald-500/30 bg-emerald-500/15 text-good'
+                                : 'border-link/35 bg-tint text-link'
                             }`}
                           >
                             {p.isAvailable ? 'Available' : 'Out of Stock'}
@@ -663,7 +663,7 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => void toggleActive(p)}
-                            className="w-fit text-[11px] font-medium text-[#8295C1] underline hover:text-[#F2F5FC]"
+                            className="w-fit text-[11px] font-medium text-muted underline hover:text-ink"
                           >
                             {p.isActive ? 'Deactivate' : 'Reactivate'}
                           </button>
@@ -673,7 +673,7 @@ export function ProductsPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <label
                             title="Upload Product Image"
-                            className="cursor-pointer rounded-lg border border-[#46536A] bg-[#252F43] p-1.5 text-[#B8C4D9] hover:bg-[#293750] hover:text-[#F2F5FC]"
+                            className="cursor-pointer rounded-lg border border-edge bg-raised p-1.5 text-copy hover:bg-field hover:text-ink"
                           >
                             <ImagePlus className="h-3.5 w-3.5" />
                             <input
@@ -686,14 +686,14 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => setVariantTarget(p)}
-                            className="rounded-lg border border-[#46536A] bg-[#252F43] px-2 py-1 text-[11px] font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                            className="rounded-lg border border-edge bg-raised px-2 py-1 text-[11px] font-medium text-ink hover:bg-field"
                           >
                             +Variant
                           </button>
                           <button
                             type="button"
                             onClick={() => openEditProduct(p)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#46536A] bg-[#252F43] px-2 py-1 text-[11px] font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-edge bg-raised px-2 py-1 text-[11px] font-medium text-ink hover:bg-field"
                           >
                             <Pencil className="h-3 w-3" />
                             Edit
@@ -721,21 +721,21 @@ export function ProductsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Product Name</label>
+              <label className="mb-1 block font-semibold text-copy">Product Name</label>
               <input
                 type="text"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Category</label>
+              <label className="mb-1 block font-semibold text-copy">Category</label>
               <select
                 value={formCategoryId}
                 onChange={(e) => setFormCategoryId(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               >
                 <option value="">Select category...</option>
@@ -750,20 +750,20 @@ export function ProductsPage() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">SKU (optional)</label>
+              <label className="mb-1 block font-semibold text-copy">SKU (optional)</label>
               <input
                 type="text"
                 value={formSku}
                 onChange={(e) => setFormSku(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Food Type</label>
+              <label className="mb-1 block font-semibold text-copy">Food Type</label>
               <select
                 value={formFoodType}
                 onChange={(e) => setFormFoodType(e.target.value as FoodType)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               >
                 <option value="NON_VEG">NON_VEG</option>
                 <option value="VEG">VEG</option>
@@ -772,13 +772,13 @@ export function ProductsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">
+              <label className="mb-1 block font-semibold text-copy">
                 Base Price (INR)
               </label>
               {editingProduct ? (
-                <div className="rounded-lg border border-[#344158] bg-[#202B40] px-3 py-2 text-[#B8C4D9]">
-                  <MoneyText paise={editingProduct.basePricePaise} className="font-semibold text-[#E7BB58]" />{' '}
-                  <Link to="/pricing" className="ml-1 text-[#E7BB58] underline">
+                <div className="rounded-lg border border-line bg-surface px-3 py-2 text-copy">
+                  <MoneyText paise={editingProduct.basePricePaise} className="font-semibold text-link" />{' '}
+                  <Link to="/pricing" className="ml-1 text-link underline">
                     Change in Pricing
                   </Link>
                 </div>
@@ -788,7 +788,7 @@ export function ProductsPage() {
                   value={formPriceRupees}
                   onChange={(e) => setFormPriceRupees(e.target.value)}
                   placeholder="180.00"
-                  className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+                  className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted tabular-nums focus:border-link focus:outline-none"
                   required
                 />
               )}
@@ -797,7 +797,7 @@ export function ProductsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Tax Category</label>
+              <label className="mb-1 block font-semibold text-copy">Tax Category</label>
               <select
                 value={formTaxCatId}
                 onChange={(e) => {
@@ -806,7 +806,7 @@ export function ProductsPage() {
                   const found = taxCategories.find((t) => t.id === id);
                   if (found) setFormHsn(found.hsnSacCode);
                 }}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               >
                 <option value="">Select GST category...</option>
@@ -818,39 +818,39 @@ export function ProductsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">HSN / SAC Code</label>
+              <label className="mb-1 block font-semibold text-copy">HSN / SAC Code</label>
               <input
                 type="text"
                 value={formHsn}
                 onChange={(e) => setFormHsn(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink focus:border-link focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Description</label>
+            <label className="mb-1 block font-semibold text-copy">Description</label>
             <textarea
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               rows={2}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
 
           {/* Linked Add-ons / Dips */}
           {addons.length > 0 && (
             <div>
-              <div className="mb-1.5 font-semibold text-[#B8C4D9]">
+              <div className="mb-1.5 font-semibold text-copy">
                 Linked Add-ons / Dips
               </div>
-              <div className="flex flex-wrap gap-2 rounded-lg border border-[#344158] bg-[#202B40] p-2.5">
+              <div className="flex flex-wrap gap-2 rounded-lg border border-line bg-surface p-2.5">
                 {addons.map((a) => {
                   const checked = formAddonIds.includes(a.id);
                   return (
                     <label
                       key={a.id}
-                      className="flex cursor-pointer items-center gap-1.5 rounded border border-[#46536A] bg-[#252F43] px-2 py-1 text-[#F2F5FC]"
+                      className="flex cursor-pointer items-center gap-1.5 rounded border border-edge bg-raised px-2 py-1 text-ink"
                     >
                       <input
                         type="checkbox"
@@ -862,7 +862,7 @@ export function ProductsPage() {
                         }
                       />
                       <span>
-                        {a.name} (<MoneyText paise={a.pricePaise} className="text-[#E7BB58]" />)
+                        {a.name} (<MoneyText paise={a.pricePaise} className="text-link" />)
                       </span>
                     </label>
                   );
@@ -873,9 +873,9 @@ export function ProductsPage() {
 
           {/* Create-only: Variants & Combos */}
           {!editingProduct && (
-            <div className="space-y-3 rounded-lg border border-[#344158] bg-[#202B40] p-3">
+            <div className="space-y-3 rounded-lg border border-line bg-surface p-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[#F2F5FC]">
+                <span className="font-semibold text-ink">
                   Portion Variants (e.g. Medium / Large)
                 </span>
                 <button
@@ -886,7 +886,7 @@ export function ProductsPage() {
                       { name: '', priceRupees: '', skuSuffix: '', isDefault: prev.length === 0 },
                     ])
                   }
-                  className="rounded border border-[#46536A] bg-[#252F43] px-2 py-1 text-[11px] font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                  className="rounded border border-edge bg-raised px-2 py-1 text-[11px] font-semibold text-ink hover:bg-field"
                 >
                   + Add Variant Row
                 </button>
@@ -901,7 +901,7 @@ export function ProductsPage() {
                         prev.map((row, i) => (i === idx ? { ...row, name: e.target.value } : row)),
                       )
                     }
-                    className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC] placeholder:text-[#8295C1]"
+                    className="rounded border border-edge bg-field px-2 py-1.5 text-ink placeholder:text-muted"
                   />
                   <input
                     placeholder="Price (INR)"
@@ -913,7 +913,7 @@ export function ProductsPage() {
                         ),
                       )
                     }
-                    className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums"
+                    className="rounded border border-edge bg-field px-2 py-1.5 text-ink placeholder:text-muted tabular-nums"
                   />
                   <input
                     placeholder="SKU Suffix (M)"
@@ -925,9 +925,9 @@ export function ProductsPage() {
                         ),
                       )
                     }
-                    className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC] placeholder:text-[#8295C1]"
+                    className="rounded border border-edge bg-field px-2 py-1.5 text-ink placeholder:text-muted"
                   />
-                  <label className="flex items-center gap-1 text-[11px] text-[#B8C4D9]">
+                  <label className="flex items-center gap-1 text-[11px] text-copy">
                     <input
                       type="checkbox"
                       checked={v.isDefault}
@@ -944,8 +944,8 @@ export function ProductsPage() {
                 </div>
               ))}
 
-              <div className="border-t border-[#344158] pt-2">
-                <label className="flex items-center gap-2 font-semibold text-[#F2F5FC]">
+              <div className="border-t border-line pt-2">
+                <label className="flex items-center gap-2 font-semibold text-ink">
                   <input
                     type="checkbox"
                     checked={formIsCombo}
@@ -963,7 +963,7 @@ export function ProductsPage() {
                           { componentProductId: products[0]?.id ?? '', quantity: 1 },
                         ])
                       }
-                      className="rounded border border-[#46536A] bg-[#252F43] px-2 py-1 text-[11px] font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                      className="rounded border border-edge bg-raised px-2 py-1 text-[11px] font-semibold text-ink hover:bg-field"
                     >
                       + Add Combo Component
                     </button>
@@ -978,7 +978,7 @@ export function ProductsPage() {
                               ),
                             )
                           }
-                          className="col-span-2 rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC]"
+                          className="col-span-2 rounded border border-edge bg-field px-2 py-1.5 text-ink"
                         >
                           {products.map((prod) => (
                             <option key={prod.id} value={prod.id}>
@@ -997,7 +997,7 @@ export function ProductsPage() {
                               ),
                             )
                           }
-                          className="rounded border border-[#46536A] bg-[#293750] px-2 py-1.5 text-[#F2F5FC]"
+                          className="rounded border border-edge bg-field px-2 py-1.5 text-ink"
                         />
                       </div>
                     ))}
@@ -1008,7 +1008,7 @@ export function ProductsPage() {
           )}
 
           <div className="flex flex-wrap gap-4">
-            <label className="flex items-center gap-2 font-medium text-[#B8C4D9]">
+            <label className="flex items-center gap-2 font-medium text-copy">
               <input
                 type="checkbox"
                 checked={formIsAvailable}
@@ -1017,7 +1017,7 @@ export function ProductsPage() {
               Available for ordering on POS
             </label>
             {editingProduct && (
-              <label className="flex items-center gap-2 font-medium text-[#B8C4D9]">
+              <label className="flex items-center gap-2 font-medium text-copy">
                 <input
                   type="checkbox"
                   checked={formIsActive}
@@ -1032,14 +1032,14 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => setProductModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingProduct}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E] disabled:opacity-50"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover disabled:opacity-50"
             >
               {savingProduct ? 'Saving...' : editingProduct ? 'Save Changes' : 'Create Product'}
             </button>
@@ -1055,38 +1055,38 @@ export function ProductsPage() {
       >
         <form onSubmit={handleAddVariant} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Variant / Portion Name</label>
+            <label className="mb-1 block font-semibold text-copy">Variant / Portion Name</label>
             <input
               type="text"
               value={newVariantName}
               onChange={(e) => setNewVariantName(e.target.value)}
               placeholder="Large"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Price (INR)</label>
+            <label className="mb-1 block font-semibold text-copy">Price (INR)</label>
             <input
               type="text"
               value={newVariantPriceRupees}
               onChange={(e) => setNewVariantPriceRupees(e.target.value)}
               placeholder="250.00"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted tabular-nums focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">SKU Suffix</label>
+            <label className="mb-1 block font-semibold text-copy">SKU Suffix</label>
             <input
               type="text"
               value={newVariantSuffix}
               onChange={(e) => setNewVariantSuffix(e.target.value)}
               placeholder="L"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
             />
           </div>
-          <label className="flex items-center gap-2 font-medium text-[#B8C4D9]">
+          <label className="flex items-center gap-2 font-medium text-copy">
             <input
               type="checkbox"
               checked={newVariantDefault}
@@ -1098,14 +1098,14 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => setVariantTarget(null)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingVariant}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {savingVariant ? 'Adding...' : 'Add Variant'}
             </button>
@@ -1123,21 +1123,21 @@ export function ProductsPage() {
         <div className="space-y-4 text-xs">
           {addonError && <ErrorAlert message={addonError} />}
 
-          <form onSubmit={handleCreateAddon} className="space-y-3 rounded-lg border border-[#344158] bg-[#202B40] p-3">
-            <div className="font-semibold text-[#F2F5FC]">Create New Add-on / Dip</div>
+          <form onSubmit={handleCreateAddon} className="space-y-3 rounded-lg border border-line bg-surface p-3">
+            <div className="font-semibold text-ink">Create New Add-on / Dip</div>
             <div className="grid gap-2 sm:grid-cols-2">
               <input
                 type="text"
                 value={addonName}
                 onChange={(e) => setAddonName(e.target.value)}
                 placeholder="Garlic Mayo Dip"
-                className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
                 required
               />
               <select
                 value={addonType}
                 onChange={(e) => setAddonType(e.target.value as 'DIP' | 'TOPPING' | 'MODIFIER')}
-                className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               >
                 <option value="DIP">DIP</option>
                 <option value="TOPPING">TOPPING</option>
@@ -1150,13 +1150,13 @@ export function ProductsPage() {
                 value={addonPriceRupees}
                 onChange={(e) => setAddonPriceRupees(e.target.value)}
                 placeholder="Price (INR, e.g. 20.00)"
-                className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+                className="rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted tabular-nums focus:border-link focus:outline-none"
                 required
               />
               <select
                 value={addonTaxCatId}
                 onChange={(e) => setAddonTaxCatId(e.target.value)}
-                className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               >
                 {taxCategories.map((tc) => (
@@ -1170,26 +1170,26 @@ export function ProductsPage() {
               <button
                 type="submit"
                 disabled={savingAddon}
-                className="rounded-lg bg-[#E7BB58] px-3 py-1.5 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+                className="rounded-lg bg-action px-3 py-1.5 font-semibold text-white hover:bg-action-hover"
               >
                 {savingAddon ? 'Adding...' : 'Add Dip / Modifier'}
               </button>
             </div>
           </form>
 
-          <div className="divide-y divide-[#344158] rounded-lg border border-[#344158] bg-[#202B40]">
+          <div className="divide-y divide-line rounded-lg border border-line bg-surface">
             {addons.length === 0 ? (
-              <div className="p-4 text-center text-[#8295C1]">No add-ons configured yet.</div>
+              <div className="p-4 text-center text-muted">No add-ons configured yet.</div>
             ) : (
               addons.map((a) => (
                 <div key={a.id} className="flex items-center justify-between px-3 py-2">
                   <div>
-                    <span className="font-semibold text-[#F2F5FC]">{a.name}</span>{' '}
-                    <span className="rounded border border-[#46536A] bg-[#252F43] px-1.5 py-0.5 text-[10px] font-medium text-[#B8C4D9]">
+                    <span className="font-semibold text-ink">{a.name}</span>{' '}
+                    <span className="rounded border border-edge bg-raised px-1.5 py-0.5 text-[10px] font-medium text-copy">
                       {a.addonType}
                     </span>
                   </div>
-                  <MoneyText paise={a.pricePaise} className="font-semibold text-[#E7BB58]" />
+                  <MoneyText paise={a.pricePaise} className="font-semibold text-link" />
                 </div>
               ))
             )}
@@ -1205,16 +1205,16 @@ export function ProductsPage() {
         maxWidthClass="max-w-2xl"
       >
         <div className="space-y-4 text-xs">
-          <div className="rounded-lg border border-[#E7BB58]/35 bg-[#E7BB58]/15 p-3 text-[#F2F5FC]">
-            <div className="font-semibold text-[#E7BB58]">
+          <div className="rounded-lg border border-link/35 bg-tint p-3 text-ink">
+            <div className="font-semibold text-link">
               Note for Bangin&apos; Menu Templates (JSON &amp; CSV):
             </div>
-            <p className="mt-1 leading-relaxed text-[#B8C4D9]">
+            <p className="mt-1 leading-relaxed text-copy">
               Verified Bangin&apos; menu JSON templates only pre-populate items whose prices were
               confirmed (tax-inclusive 5% GST). CSV templates such as{' '}
-              <code className="font-mono text-[#F2F5FC]">bangin-menu-unconfirmed-template.csv</code> contain{' '}
-              <code className="font-mono text-[#F2F5FC]">#</code> comments and placeholder rows (
-              <code className="font-mono text-[#F2F5FC]">UPDATE_FROM_FULL_MENU</code> or blank prices) which are
+              <code className="font-mono text-ink">bangin-menu-unconfirmed-template.csv</code> contain{' '}
+              <code className="font-mono text-ink">#</code> comments and placeholder rows (
+              <code className="font-mono text-ink">UPDATE_FROM_FULL_MENU</code> or blank prices) which are
               automatically skipped until you enter verified rupee prices.
             </p>
           </div>
@@ -1229,8 +1229,8 @@ export function ProductsPage() {
                 }}
                 className={`rounded-lg px-3 py-1.5 font-semibold ${
                   importFormat === 'json'
-                    ? 'bg-[#243E8C] text-[#F2F5FC]'
-                    : 'bg-[#252F43] text-[#B8C4D9] hover:bg-[#293750]'
+                    ? 'bg-tint text-link'
+                    : 'bg-raised text-copy hover:bg-field'
                 }`}
               >
                 JSON Format
@@ -1243,15 +1243,15 @@ export function ProductsPage() {
                 }}
                 className={`rounded-lg px-3 py-1.5 font-semibold ${
                   importFormat === 'csv'
-                    ? 'bg-[#243E8C] text-[#F2F5FC]'
-                    : 'bg-[#252F43] text-[#B8C4D9] hover:bg-[#293750]'
+                    ? 'bg-tint text-link'
+                    : 'bg-raised text-copy hover:bg-field'
                 }`}
               >
                 CSV Format
               </button>
             </div>
 
-            <label className="cursor-pointer rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 font-semibold text-[#F2F5FC] hover:bg-[#293750]">
+            <label className="cursor-pointer rounded-lg border border-edge bg-raised px-3 py-1.5 font-semibold text-ink hover:bg-field">
               Choose .json / .csv File
               <input
                 type="file"
@@ -1271,25 +1271,25 @@ export function ProductsPage() {
                 ? 'Paste Bangin verified JSON ({ "categories": [...], "products": [...] })...'
                 : 'categoryName,sku,name,foodType,priceRupees,description,hsnSacCode,isAvailable\nRolls,ROLL-01,Crispy Chicken Roll,NON_VEG,150.00,Fresh roll,996331,true'
             }
-            className="w-full rounded-lg border border-[#46536A] bg-[#293750] p-3 font-mono text-[11px] text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+            className="w-full rounded-lg border border-edge bg-field p-3 font-mono text-[11px] text-ink placeholder:text-muted focus:border-link focus:outline-none"
           />
 
           {importParseError && <ErrorAlert message={importParseError} />}
 
           {parsedImport && (
-            <div className="space-y-2 rounded-lg border border-[#344158] bg-[#202B40] p-3">
-              <div className="font-semibold text-[#F2F5FC]">
+            <div className="space-y-2 rounded-lg border border-line bg-surface p-3">
+              <div className="font-semibold text-ink">
                 Ready to import: {parsedImport.payload.categories.length} category(s),{' '}
                 {parsedImport.payload.products.length} product(s)
                 {parsedImport.skippedRows > 0 && ` (${parsedImport.skippedRows} placeholder rows skipped)`}
               </div>
               {parsedImport.comments.map((c, i) => (
-                <div key={i} className="text-[11px] text-[#B8C4D9]">
+                <div key={i} className="text-[11px] text-copy">
                   Template note: {c}
                 </div>
               ))}
               {parsedImport.warnings.length > 0 && (
-                <ul className="max-h-24 list-disc overflow-y-auto pl-4 text-[11px] text-[#E7BB58]">
+                <ul className="max-h-24 list-disc overflow-y-auto pl-4 text-[11px] text-link">
                   {parsedImport.warnings.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
@@ -1302,7 +1302,7 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => setImportOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
@@ -1310,7 +1310,7 @@ export function ProductsPage() {
               type="button"
               disabled={!parsedImport || parsedImport.payload.products.length === 0 || importing}
               onClick={() => void submitImport()}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E] disabled:opacity-50"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover disabled:opacity-50"
             >
               {importing ? 'Importing...' : 'Run Bulk Import'}
             </button>

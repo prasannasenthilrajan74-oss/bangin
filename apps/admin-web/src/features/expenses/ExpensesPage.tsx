@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { reportRange } from '../../lib/reporting';
 import {
   Bar,
   BarChart,
@@ -24,15 +26,17 @@ import {
 import type { ExpenseCategoryRecord, ExpenseRecord, ProfitLossResponse } from '../../lib/types';
 
 const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#1A2539',
-  borderColor: '#46536A',
-  color: '#F2F5FC',
+  backgroundColor: 'var(--color-panel)',
+  borderColor: 'var(--color-edge)',
+  color: 'var(--color-ink)',
   borderRadius: '0.5rem',
 };
 
 export function ExpensesPage() {
-  const [from, setFrom] = useState(monthStartIsoDate());
-  const [to, setTo] = useState(todayIsoDate());
+  const [search] = useSearchParams();
+  const range = reportRange(search);
+  const [from, setFrom] = useState(range.from);
+  const [to, setTo] = useState(range.to);
   const [categories, setCategories] = useState<ExpenseCategoryRecord[]>([]);
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [profitLoss, setProfitLoss] = useState<ProfitLossResponse | null>(null);
@@ -127,7 +131,7 @@ export function ExpensesPage() {
                 setFrom(today);
                 setTo(today);
               }}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-field"
             >
               Today
             </button>
@@ -137,21 +141,23 @@ export function ExpensesPage() {
                 setFrom(monthStartIsoDate());
                 setTo(todayIsoDate());
               }}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1.5 text-xs font-medium text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-field"
             >
               This Month
             </button>
             <input
               type="date"
+              aria-label="From date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-1.5 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="rounded-lg border border-edge bg-field px-2.5 py-1.5 text-xs text-ink focus:border-link focus:outline-none"
             />
             <input
               type="date"
+              aria-label="To date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="rounded-lg border border-[#46536A] bg-[#293750] px-2.5 py-1.5 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="rounded-lg border border-edge bg-field px-2.5 py-1.5 text-xs text-ink focus:border-link focus:outline-none"
             />
             <button
               type="button"
@@ -160,7 +166,7 @@ export function ExpensesPage() {
                 setFormError(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-1.5 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
             >
               <Plus className="h-3.5 w-3.5" />
               Record Expense
@@ -170,7 +176,7 @@ export function ExpensesPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -187,11 +193,11 @@ export function ExpensesPage() {
           {profitLoss && (
             <>
               {profitLoss.isEstimated && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-4 py-3 text-xs text-[#F2F5FC]">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E7BB58]" />
+                <div className="flex items-start gap-2.5 rounded-xl border border-link/35 bg-tint px-4 py-3 text-xs text-ink">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-link" />
                   <div>
-                    <span className="font-bold text-[#E7BB58]">Estimated Operational P&amp;L Notice: </span>
-                    <span className="text-[#B8C4D9]">{profitLoss.disclaimer}</span>
+                    <span className="font-bold text-link">Estimated Operational P&amp;L Notice: </span>
+                    <span className="text-copy">{profitLoss.disclaimer}</span>
                   </div>
                 </div>
               )}
@@ -206,9 +212,9 @@ export function ExpensesPage() {
                   label="Operating Expenses"
                   paise={profitLoss.operatingExpensesPaise}
                 />
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-4">
+                <div className="rounded-xl border border-line bg-panel p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#8295C1]">
+                    <span className="text-xs font-medium text-muted">
                       Estimated Net Profit
                     </span>
                     <StatusPill tone="amber">Estimated</StatusPill>
@@ -216,24 +222,24 @@ export function ExpensesPage() {
                   <div
                     className={`mt-1.5 text-xl font-bold ${
                       profitLoss.estimatedNetProfitPaise >= 0
-                        ? 'text-emerald-300'
-                        : 'text-rose-300'
+                        ? 'text-good'
+                        : 'text-danger'
                     }`}
                   >
                     <MoneyText paise={profitLoss.estimatedNetProfitPaise} />
                   </div>
-                  <div className="mt-1 text-[11px] text-[#8295C1]">
-                    Est. Gross Profit: <MoneyText paise={profitLoss.estimatedGrossProfitPaise} className="text-[#B8C4D9]" />
+                  <div className="mt-1 text-[11px] text-muted">
+                    Est. Gross Profit: <MoneyText paise={profitLoss.estimatedGrossProfitPaise} className="text-copy" />
                   </div>
                 </div>
               </section>
 
               <section className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-                  <h2 className="mb-1 text-sm font-semibold text-[#F2F5FC]">
+                <div className="rounded-xl border border-line bg-panel p-5">
+                  <h2 className="mb-1 text-sm font-semibold text-ink">
                     Revenue vs Expenses Comparison
                   </h2>
-                  <p className="mb-4 text-xs text-[#8295C1]">
+                  <p className="mb-4 text-xs text-muted">
                     {profitLoss.fromDate} to {profitLoss.toDate}
                   </p>
                   <div className="h-56 w-full">
@@ -255,51 +261,51 @@ export function ExpensesPage() {
                           },
                         ]}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#344158" />
-                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#8295C1' }} stroke="#344158" />
-                        <YAxis tick={{ fontSize: 11, fill: '#8295C1' }} stroke="#344158" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" />
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} stroke="var(--color-line)" />
+                        <YAxis tick={{ fontSize: 11, fill: 'var(--color-muted)' }} stroke="var(--color-line)" />
                         <Tooltip
                           contentStyle={CHART_TOOLTIP_STYLE}
-                          itemStyle={{ color: '#F2F5FC' }}
-                          labelStyle={{ color: '#B8C4D9' }}
-                          cursor={{ fill: '#202B40', opacity: 0.6 }}
+                          itemStyle={{ color: 'var(--color-ink)' }}
+                          labelStyle={{ color: 'var(--color-copy)' }}
+                          cursor={{ fill: 'var(--color-surface)', opacity: 0.6 }}
                           formatter={(value: number) => [
                             formatPaise(Math.round(value * 100)),
                             'Amount',
                           ]}
                         />
-                        <Bar dataKey="rupees" fill="#3B62CC" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="rupees" fill="var(--color-chart)" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-                  <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+                <div className="rounded-xl border border-line bg-panel p-5">
+                  <h2 className="mb-3 text-sm font-semibold text-ink">
                     Expenses by Category
                   </h2>
                   <div className="mb-4 flex flex-wrap gap-1.5">
                     {categories.map((c) => (
                       <span
                         key={c.id}
-                        className="rounded-full border border-[#344158] bg-[#202B40] px-2.5 py-0.5 text-[11px] font-medium text-[#B8C4D9]"
+                        className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-medium text-copy"
                       >
                         {c.name}
                       </span>
                     ))}
                   </div>
                   {profitLoss.expenseByCategory.length === 0 ? (
-                    <p className="text-xs text-[#8295C1]">
+                    <p className="text-xs text-muted">
                       No expenses recorded in this date window.
                     </p>
                   ) : (
-                    <ul className="divide-y divide-[#344158] text-xs">
+                    <ul className="divide-y divide-line text-xs">
                       {profitLoss.expenseByCategory.map((item) => (
                         <li key={item.category} className="flex justify-between py-2">
-                          <span className="font-medium text-[#F2F5FC]">{item.category}</span>
+                          <span className="font-medium text-ink">{item.category}</span>
                           <MoneyText
                             paise={item.totalPaise}
-                            className="font-semibold text-[#E7BB58]"
+                            className="font-semibold text-link"
                           />
                         </li>
                       ))}
@@ -312,7 +318,7 @@ export function ExpensesPage() {
 
           {/* Expense Ledger Table */}
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+            <h2 className="mb-3 text-sm font-semibold text-ink">
               Expense Ledger ({expenses.length})
             </h2>
             {expenses.length === 0 ? (
@@ -321,9 +327,9 @@ export function ExpensesPage() {
                 description="Use Record Expense to log rent, utilities, salaries, packaging, or transportation."
               />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+              <div className="overflow-hidden rounded-xl border border-line bg-panel">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#344158] bg-[#202B40] font-semibold text-[#B8C4D9]">
+                  <thead className="border-b border-line bg-surface font-semibold text-copy">
                     <tr>
                       <th className="px-4 py-3">Date</th>
                       <th className="px-4 py-3">Category</th>
@@ -333,21 +339,21 @@ export function ExpensesPage() {
                       <th className="px-4 py-3 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#344158]">
+                  <tbody className="divide-y divide-line">
                     {expenses.map((exp) => (
-                      <tr key={exp.id} className="transition-colors hover:bg-[#202B40]">
-                        <td className="px-4 py-3 text-[#B8C4D9]">
+                      <tr key={exp.id} className="transition-colors hover:bg-surface">
+                        <td className="px-4 py-3 text-copy">
                           {formatDateOnly(exp.expenseDate)}
                         </td>
-                        <td className="px-4 py-3 font-semibold text-[#F2F5FC]">
+                        <td className="px-4 py-3 font-semibold text-ink">
                           {exp.categoryName}
                         </td>
-                        <td className="px-4 py-3 text-[#B8C4D9]">{exp.vendorName ?? '—'}</td>
+                        <td className="px-4 py-3 text-copy">{exp.vendorName ?? '—'}</td>
                         <td className="px-4 py-3">
                           <StatusPill tone="slate">{exp.paymentMode}</StatusPill>
                         </td>
-                        <td className="px-4 py-3 text-[#8295C1]">{exp.notes ?? '—'}</td>
-                        <td className="px-4 py-3 text-right font-semibold text-[#E7BB58]">
+                        <td className="px-4 py-3 text-muted">{exp.notes ?? '—'}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-link">
                           <MoneyText paise={exp.amountPaise} />
                         </td>
                       </tr>
@@ -364,11 +370,11 @@ export function ExpensesPage() {
         <form onSubmit={handleCreateExpense} className="space-y-3 text-xs">
           {formError && <ErrorAlert message={formError} />}
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Category</label>
+            <label className="mb-1 block font-semibold text-copy">Category</label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             >
               {categories.map((c) => (
@@ -380,45 +386,45 @@ export function ExpensesPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Amount (INR)</label>
+              <label className="mb-1 block font-semibold text-copy">Amount (INR)</label>
               <input
                 type="text"
                 value={amountRupees}
                 onChange={(e) => setAmountRupees(e.target.value)}
                 placeholder="1500.00"
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted tabular-nums focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Date</label>
+              <label className="mb-1 block font-semibold text-copy">Date</label>
               <input
                 type="date"
                 value={expenseDate}
                 onChange={(e) => setExpenseDate(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Vendor Name</label>
+              <label className="mb-1 block font-semibold text-copy">Vendor Name</label>
               <input
                 type="text"
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Payment Mode</label>
+              <label className="mb-1 block font-semibold text-copy">Payment Mode</label>
               <select
                 value={paymentMode}
                 onChange={(e) =>
                   setPaymentMode(e.target.value as 'CASH' | 'UPI' | 'BANK_TRANSFER')
                 }
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               >
                 <option value="CASH">CASH</option>
                 <option value="UPI">UPI</option>
@@ -427,26 +433,26 @@ export function ExpensesPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Notes</label>
+            <label className="mb-1 block font-semibold text-copy">Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {saving ? 'Saving...' : 'Save Expense'}
             </button>
@@ -459,9 +465,9 @@ export function ExpensesPage() {
 
 function PnlCard({ label, paise }: { label: string; paise: number }) {
   return (
-    <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-4">
-      <div className="text-xs font-medium text-[#8295C1]">{label}</div>
-      <div className="mt-1.5 text-xl font-bold text-[#F2F5FC]">
+    <div className="rounded-xl border border-line bg-panel p-4">
+      <div className="text-xs font-medium text-muted">{label}</div>
+      <div className="mt-1.5 text-xl font-bold text-ink">
         <MoneyText paise={paise} />
       </div>
     </div>

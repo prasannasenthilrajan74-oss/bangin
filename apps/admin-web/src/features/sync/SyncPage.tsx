@@ -80,7 +80,7 @@ export function SyncPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink hover:bg-field"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -89,7 +89,7 @@ export function SyncPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -120,8 +120,8 @@ export function SyncPage() {
             </section>
 
             {/* Device Sync Status */}
-            <section className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-              <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">Terminal Sync Health</h2>
+            <section className="rounded-xl border border-line bg-panel p-5">
+              <h2 className="mb-3 text-sm font-semibold text-ink">Terminal Sync Health</h2>
               {data.devices.length === 0 ? (
                 <EmptyState
                   title="No devices paired"
@@ -130,7 +130,7 @@ export function SyncPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#344158] text-[#B8C4D9]">
+                    <thead className="border-b border-line text-copy">
                       <tr>
                         <th className="py-2">Device</th>
                         <th className="py-2">Sync State</th>
@@ -141,7 +141,7 @@ export function SyncPage() {
                         <th className="py-2">DB Integrity</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#344158]">
+                    <tbody className="divide-y divide-line">
                       {data.devices.map((d) => {
                         const ageMin = d.lastSyncAt
                           ? Math.floor((Date.now() - new Date(d.lastSyncAt).getTime()) / 60000)
@@ -154,25 +154,25 @@ export function SyncPage() {
                           lastSyncAt: d.lastSyncAt,
                         });
                         return (
-                          <tr key={d.id} className="hover:bg-[#202B40]">
-                            <td className="py-2.5 font-semibold text-[#F2F5FC]">
+                          <tr key={d.id} className="hover:bg-surface">
+                            <td className="py-2.5 font-semibold text-ink">
                               {d.deviceName}{' '}
-                              <span className="font-mono text-[#8295C1]">({d.deviceCode})</span>
+                              <span className="font-mono text-muted">({d.deviceCode})</span>
                             </td>
                             <td className="py-2.5">
                               <SyncStatusBadge state={state} />
                             </td>
-                            <td className="py-2.5 text-[#B8C4D9]">
+                            <td className="py-2.5 text-copy">
                               {formatRelativeSyncAge(d.lastSyncAt)}
                               {d.lastSyncAt ? ` (${formatDateTime(d.lastSyncAt)})` : ''}
                             </td>
-                            <td className="py-2.5 font-mono text-[#B8C4D9]">v{d.lastMenuVersion}</td>
-                            <td className="tabular-nums py-2.5 text-right font-semibold text-[#F2F5FC]">
+                            <td className="py-2.5 font-mono text-copy">v{d.lastMenuVersion}</td>
+                            <td className="tabular-nums py-2.5 text-right font-semibold text-ink">
                               {d.pendingUploadCount}
                             </td>
                             <td
                               className={`tabular-nums py-2.5 text-right font-semibold ${
-                                d.failedUploadCount > 0 ? 'text-rose-300' : 'text-[#F2F5FC]'
+                                d.failedUploadCount > 0 ? 'text-danger' : 'text-ink'
                               }`}
                             >
                               {d.failedUploadCount}
@@ -192,18 +192,18 @@ export function SyncPage() {
             </section>
 
             {/* Failed Sync Events */}
-            <section className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
+            <section className="rounded-xl border border-line bg-panel p-5">
               <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
                   <AlertOctagon
-                    className={`h-4 w-4 ${unresolvedCount > 0 ? 'text-rose-400' : 'text-emerald-400'}`}
+                    className={`h-4 w-4 ${unresolvedCount > 0 ? 'text-danger' : 'text-good'}`}
                   />
-                  <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                  <h2 className="text-sm font-semibold text-ink">
                     Failed Sync Events ({unresolvedCount} unresolved)
                   </h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <label className="inline-flex items-center gap-1.5 text-[#B8C4D9]">
+                  <label className="inline-flex items-center gap-1.5 text-copy">
                     <input
                       type="checkbox"
                       checked={showResolved}
@@ -216,7 +216,7 @@ export function SyncPage() {
                       type="button"
                       disabled={resolvingAll}
                       onClick={() => void handleResolveAll()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-1 font-semibold text-good hover:bg-emerald-500/25 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {resolvingAll ? 'Resolving...' : 'Resolve All'}
@@ -226,7 +226,7 @@ export function SyncPage() {
               </div>
 
               {visibleFailures.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[#46536A] bg-[#202B40] p-4 text-xs text-[#8295C1]">
+                <div className="rounded-lg border border-dashed border-edge bg-surface p-4 text-xs text-muted">
                   {showResolved
                     ? 'No sync failures recorded.'
                     : 'Zero unresolved sync failures. All active queues are healthy.'}
@@ -234,7 +234,7 @@ export function SyncPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#344158] text-[#B8C4D9]">
+                    <thead className="border-b border-line text-copy">
                       <tr>
                         <th className="py-2">Created</th>
                         <th className="py-2">Device</th>
@@ -244,17 +244,17 @@ export function SyncPage() {
                         <th className="py-2 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#344158]">
+                    <tbody className="divide-y divide-line">
                       {visibleFailures.map((f) => (
-                        <tr key={f.id} className={`hover:bg-[#202B40] ${f.resolvedAt ? 'opacity-65' : ''}`}>
-                          <td className="py-2 text-[#8295C1]">{formatDateTime(f.createdAt)}</td>
-                          <td className="py-2 font-medium text-[#F2F5FC]">
+                        <tr key={f.id} className={`hover:bg-surface ${f.resolvedAt ? 'opacity-65' : ''}`}>
+                          <td className="py-2 text-muted">{formatDateTime(f.createdAt)}</td>
+                          <td className="py-2 font-medium text-ink">
                             {deviceNameMap.get(f.deviceId) ?? f.deviceId}
                           </td>
-                          <td className="py-2 font-mono font-semibold text-rose-300">
+                          <td className="py-2 font-mono font-semibold text-danger">
                             {f.errorCode}
                           </td>
-                          <td className="max-w-md py-2 text-[#B8C4D9]">{f.errorMessage}</td>
+                          <td className="max-w-md py-2 text-copy">{f.errorMessage}</td>
                           <td className="py-2">
                             {f.resolvedAt ? (
                               <StatusPill tone="emerald">Resolved</StatusPill>
@@ -270,7 +270,7 @@ export function SyncPage() {
                                   setInspectedTitle(`Sync Failure — ${f.errorCode}`);
                                   setInspectedPayload(f.payloadJson);
                                 }}
-                                className="inline-flex items-center gap-1 rounded border border-[#46536A] bg-[#252F43] px-2 py-1 font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                                className="inline-flex items-center gap-1 rounded border border-edge bg-raised px-2 py-1 font-medium text-ink hover:bg-field"
                               >
                                 <Eye className="h-3 w-3" />
                                 Inspect
@@ -280,7 +280,7 @@ export function SyncPage() {
                                   type="button"
                                   disabled={resolvingId === f.id}
                                   onClick={() => void handleResolve(f.id)}
-                                  className="inline-flex items-center gap-1 rounded border border-emerald-500/35 bg-emerald-500/15 px-2 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 rounded border border-emerald-500/35 bg-emerald-500/15 px-2 py-1 font-semibold text-good hover:bg-emerald-500/25 disabled:opacity-50"
                                 >
                                   <CheckCircle2 className="h-3 w-3" />
                                   {resolvingId === f.id ? '...' : 'Resolve'}
@@ -297,16 +297,16 @@ export function SyncPage() {
             </section>
 
             {/* Recent Ingested Sync Events */}
-            <section className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-              <h2 className="mb-3 text-sm font-semibold text-[#F2F5FC]">
+            <section className="rounded-xl border border-line bg-panel p-5">
+              <h2 className="mb-3 text-sm font-semibold text-ink">
                 Recent Ingested Events ({data.recentEvents.length})
               </h2>
               {data.recentEvents.length === 0 ? (
-                <p className="text-xs text-[#8295C1]">No sync events ingested yet.</p>
+                <p className="text-xs text-muted">No sync events ingested yet.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#344158] text-[#B8C4D9]">
+                    <thead className="border-b border-line text-copy">
                       <tr>
                         <th className="py-2">Received At</th>
                         <th className="py-2">Device</th>
@@ -317,20 +317,20 @@ export function SyncPage() {
                         <th className="py-2 text-right">Payload</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#344158]">
+                    <tbody className="divide-y divide-line">
                       {data.recentEvents.map((ev) => (
-                        <tr key={ev.id} className="hover:bg-[#202B40]">
-                          <td className="py-2 text-[#8295C1]">{formatDateTime(ev.receivedAt)}</td>
-                          <td className="py-2 text-[#B8C4D9]">
+                        <tr key={ev.id} className="hover:bg-surface">
+                          <td className="py-2 text-muted">{formatDateTime(ev.receivedAt)}</td>
+                          <td className="py-2 text-copy">
                             {deviceNameMap.get(ev.deviceId) ?? ev.deviceId.slice(0, 8)}
                           </td>
-                          <td className="tabular-nums py-2 font-mono text-[#B8C4D9]">
+                          <td className="tabular-nums py-2 font-mono text-copy">
                             {ev.sequenceNo}
                           </td>
-                          <td className="py-2 font-mono font-semibold text-[#F2F5FC]">
+                          <td className="py-2 font-mono font-semibold text-ink">
                             {ev.eventType}
                           </td>
-                          <td className="py-2 font-mono text-[11px] text-[#8295C1]">
+                          <td className="py-2 font-mono text-[11px] text-muted">
                             {ev.aggregateType}:{ev.aggregateId.slice(0, 12)}
                           </td>
                           <td className="py-2">
@@ -343,7 +343,7 @@ export function SyncPage() {
                                 setInspectedTitle(`Sync Event — ${ev.eventType}`);
                                 setInspectedPayload(ev.payloadJson);
                               }}
-                              className="inline-flex items-center gap-1 rounded border border-[#46536A] bg-[#252F43] px-2 py-1 font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                              className="inline-flex items-center gap-1 rounded border border-edge bg-raised px-2 py-1 font-medium text-ink hover:bg-field"
                             >
                               <Eye className="h-3 w-3" />
                               Payload
@@ -365,7 +365,7 @@ export function SyncPage() {
         onClose={() => setInspectedTitle(null)}
         title={inspectedTitle ?? 'Payload Inspector'}
       >
-        <pre className="overflow-auto rounded-lg border border-[#344158] bg-[#0B1220] p-4 font-mono text-xs text-[#B8C4D9]">
+        <pre className="overflow-auto rounded-lg border border-line bg-surface p-4 font-mono text-xs text-copy">
           {JSON.stringify(inspectedPayload, null, 2)}
         </pre>
       </Drawer>
@@ -387,15 +387,15 @@ function StatTile({
       className={`rounded-xl border p-4 ${
         danger
           ? 'border-rose-500/35 bg-rose-500/15'
-          : 'border-[#344158] bg-[#1A2539]'
+          : 'border-line bg-panel'
       }`}
     >
-      <div className={`text-xs font-medium ${danger ? 'text-rose-200' : 'text-[#8295C1]'}`}>
+      <div className={`text-xs font-medium ${danger ? 'text-danger' : 'text-muted'}`}>
         {label}
       </div>
       <div
         className={`tabular-nums mt-1.5 text-2xl font-bold ${
-          danger ? 'text-rose-300' : 'text-[#F2F5FC]'
+          danger ? 'text-danger' : 'text-ink'
         }`}
       >
         {value}

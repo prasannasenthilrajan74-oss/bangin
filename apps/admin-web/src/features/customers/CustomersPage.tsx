@@ -68,7 +68,7 @@ export function CustomersPage() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-2 text-xs font-semibold text-white hover:bg-action-hover"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Customer
@@ -87,25 +87,25 @@ export function CustomersPage() {
       ) : (
         <div className="space-y-6">
           {status && (
-            <div className="flex flex-col gap-3 rounded-xl border border-[#344158] bg-[#1A2539] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="rounded-lg border border-[#E7BB58]/35 bg-[#E7BB58]/15 p-2 text-[#E7BB58]">
+                <div className="rounded-lg border border-link/35 bg-tint p-2 text-link">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                    <h2 className="text-sm font-semibold text-ink">
                       Loyalty Program Module Readiness
                     </h2>
                     <StatusPill tone={status.loyaltyModuleEnabled ? 'emerald' : 'amber'}>
                       {status.loyaltyModuleEnabled ? 'Enabled' : 'Standby / Optional'}
                     </StatusPill>
                   </div>
-                  <p className="mt-1 text-xs text-[#B8C4D9]">{status.note}</p>
+                  <p className="mt-1 text-xs text-copy">{status.note}</p>
                 </div>
               </div>
-              <div className="text-xs text-[#8295C1]">
-                Config flag: <code className="font-mono text-[#B8C4D9]">FEATURE_CUSTOMER_LOYALTY</code>
+              <div className="text-xs text-muted">
+                Config flag: <code className="font-mono text-copy">FEATURE_CUSTOMER_LOYALTY</code>
               </div>
             </div>
           )}
@@ -116,9 +116,9 @@ export function CustomersPage() {
               description="Customer and loyalty account tables are provisioned and ready for optional activation."
             />
           ) : (
-            <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+            <div className="overflow-hidden rounded-xl border border-line bg-panel">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#344158] bg-[#202B40] font-semibold text-[#B8C4D9]">
+                <thead className="border-b border-line bg-surface font-semibold text-copy">
                   <tr>
                     <th className="px-4 py-3">Customer</th>
                     <th className="px-4 py-3">Phone</th>
@@ -128,27 +128,27 @@ export function CustomersPage() {
                     <th className="px-4 py-3">Registered</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#344158]">
+                <tbody className="divide-y divide-line">
                   {customers.map((c) => (
-                    <tr key={c.id} className="transition-colors hover:bg-[#202B40]">
+                    <tr key={c.id} className="transition-colors hover:bg-surface">
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-[#F2F5FC]">{c.fullName}</div>
-                        <div className="text-[11px] text-[#8295C1]">{c.email ?? 'No email'}</div>
+                        <div className="font-semibold text-ink">{c.fullName}</div>
+                        <div className="text-[11px] text-muted">{c.email ?? 'No email'}</div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-[#B8C4D9]">{c.phone}</td>
+                      <td className="px-4 py-3 font-mono text-copy">{c.phone}</td>
                       <td className="px-4 py-3">
                         <StatusPill tone="sky">
                           <Award className="h-3 w-3" />
                           {c.tier}
                         </StatusPill>
                       </td>
-                      <td className="tabular-nums px-4 py-3 text-right font-semibold text-[#E7BB58]">
+                      <td className="tabular-nums px-4 py-3 text-right font-semibold text-link">
                         {c.pointsBalance}
                       </td>
-                      <td className="tabular-nums px-4 py-3 text-right text-[#B8C4D9]">
+                      <td className="tabular-nums px-4 py-3 text-right text-copy">
                         {c.lifetimePoints}
                       </td>
-                      <td className="px-4 py-3 text-[#8295C1]">{formatDateTime(c.createdAt)}</td>
+                      <td className="px-4 py-3 text-muted">{formatDateTime(c.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -161,46 +161,46 @@ export function CustomersPage() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Register Customer">
         <form onSubmit={handleCreate} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Full Name</label>
+            <label className="mb-1 block font-semibold text-copy">Full Name</label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Phone</label>
+            <label className="mb-1 block font-semibold text-copy">Phone</label>
             <input
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Email (optional)</label>
+            <label className="mb-1 block font-semibold text-copy">Email (optional)</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {saving ? 'Registering...' : 'Save Customer'}
             </button>

@@ -166,7 +166,7 @@ export function PricingPage() {
             <button
               type="button"
               onClick={() => void load()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-2 text-xs font-semibold text-ink hover:bg-field"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -174,7 +174,7 @@ export function PricingPage() {
             <button
               type="button"
               onClick={openPriceModal}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-2 text-xs font-semibold text-white hover:bg-action-hover"
             >
               <BadgeIndianRupee className="h-3.5 w-3.5" />
               Update / Schedule Price
@@ -184,7 +184,7 @@ export function PricingPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-4 py-2.5 text-xs font-medium text-[#E7BB58]">
+        <div className="mb-4 rounded-xl border border-link/35 bg-tint px-4 py-2.5 text-xs font-medium text-link">
           {notice}
         </div>
       )}
@@ -202,10 +202,10 @@ export function PricingPage() {
           description="Price updates are audited with old/new values, menu version, and per-terminal acknowledgement status."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+        <div className="overflow-hidden rounded-xl border border-line bg-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#344158] bg-[#202B40] text-xs font-semibold text-[#B8C4D9]">
+              <thead className="border-b border-line bg-surface text-xs font-semibold text-copy">
                 <tr>
                   <th className="px-4 py-3">Item &amp; Type</th>
                   <th className="px-4 py-3 text-right">Old → New Price</th>
@@ -216,22 +216,22 @@ export function PricingPage() {
                   <th className="px-4 py-3">Reason &amp; Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#344158] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {history.map((row) => (
-                  <tr key={row.id} className="transition-colors hover:bg-[#202B40]">
+                  <tr key={row.id} className="transition-colors hover:bg-surface">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#F2F5FC]">{row.entityNameSnapshot}</div>
-                      <div className="text-[11px] text-[#8295C1]">{row.entityType}</div>
+                      <div className="font-semibold text-ink">{row.entityNameSnapshot}</div>
+                      <div className="text-[11px] text-muted">{row.entityType}</div>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <div className="text-[#8295C1] line-through">
+                      <div className="text-muted line-through">
                         <MoneyText paise={row.oldPricePaise} />
                       </div>
-                      <div className="font-semibold text-[#E7BB58]">
+                      <div className="font-semibold text-link">
                         <MoneyText paise={row.newPricePaise} />
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[#B8C4D9]">
+                    <td className="px-4 py-3 font-mono text-copy">
                       {row.menuVersion !== null ? `v${row.menuVersion}` : 'Pending'}
                     </td>
                     <td className="px-4 py-3">
@@ -239,7 +239,7 @@ export function PricingPage() {
                         {row.status}
                       </StatusPill>
                       {row.scheduledFor && (
-                        <div className="mt-1 text-[11px] text-[#8295C1]">
+                        <div className="mt-1 text-[11px] text-muted">
                           For: {formatDateTime(row.scheduledFor)}
                         </div>
                       )}
@@ -249,7 +249,7 @@ export function PricingPage() {
                     </td>
                     <td className="px-4 py-3">
                       {row.deviceStatuses.length === 0 ? (
-                        <span className="text-[#8295C1]">No active terminals</span>
+                        <span className="text-muted">No active terminals</span>
                       ) : (
                         <div className="space-y-1">
                           {row.deviceStatuses.map((ds) => (
@@ -258,14 +258,14 @@ export function PricingPage() {
                               className="flex items-center gap-1.5 text-[11px]"
                             >
                               {ds.acknowledged ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                                <CheckCircle2 className="h-3.5 w-3.5 text-good" />
                               ) : (
-                                <Clock className="h-3.5 w-3.5 text-[#E7BB58]" />
+                                <Clock className="h-3.5 w-3.5 text-link" />
                               )}
-                              <span className="font-medium text-[#F2F5FC]">
+                              <span className="font-medium text-ink">
                                 {ds.deviceName} ({ds.deviceCode})
                               </span>
-                              <span className="text-[#8295C1]">
+                              <span className="text-muted">
                                 · v{ds.deviceMenuVersion} ·{' '}
                                 {ds.acknowledged ? 'Ack' : 'Pending Sync'} (
                                 {formatRelativeSyncAge(ds.lastSyncAt)})
@@ -276,8 +276,8 @@ export function PricingPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="text-[#F2F5FC]">{row.reason}</div>
-                      <div className="mt-0.5 text-[11px] text-[#8295C1]">
+                      <div className="text-ink">{row.reason}</div>
+                      <div className="mt-0.5 text-[11px] text-muted">
                         {formatDateTime(row.appliedAt ?? row.createdAt)}
                       </div>
                     </td>
@@ -299,7 +299,7 @@ export function PricingPage() {
           {formError && <ErrorAlert message={formError} />}
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Entity Type</label>
+            <label className="mb-1 block font-semibold text-copy">Entity Type</label>
             <select
               value={entityType}
               onChange={(e) => {
@@ -308,7 +308,7 @@ export function PricingPage() {
                 setEntityId('');
                 setNewPriceRupees('');
               }}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             >
               <option value="PRODUCT">Product</option>
               <option value="VARIANT">Product Variant</option>
@@ -318,7 +318,7 @@ export function PricingPage() {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Target Item</label>
+            <label className="mb-1 block font-semibold text-copy">Target Item</label>
             <select
               value={entityId}
               onChange={(e) => {
@@ -327,7 +327,7 @@ export function PricingPage() {
                 const found = entityOptions.find((o) => o.id === id);
                 if (found) setNewPriceRupees((found.currentPaise / 100).toFixed(2));
               }}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             >
               <option value="">Select item...</option>
@@ -340,20 +340,20 @@ export function PricingPage() {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">New Price (INR)</label>
+            <label className="mb-1 block font-semibold text-copy">New Price (INR)</label>
             <input
               type="text"
               value={newPriceRupees}
               onChange={(e) => setNewPriceRupees(e.target.value)}
               placeholder="200.00"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted tabular-nums focus:border-link focus:outline-none"
               required
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Effective Timing</label>
-            <div className="flex gap-3 text-[#F2F5FC]">
+            <label className="mb-1 block font-semibold text-copy">Effective Timing</label>
+            <div className="flex gap-3 text-ink">
               <label className="flex items-center gap-1.5">
                 <input
                   type="radio"
@@ -377,27 +377,27 @@ export function PricingPage() {
 
           {mode === 'SCHEDULED' && (
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">
+              <label className="mb-1 block font-semibold text-copy">
                 Scheduled Activation Date &amp; Time
               </label>
               <input
                 type="datetime-local"
                 value={scheduledFor}
                 onChange={(e) => setScheduledFor(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                 required
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Reason</label>
+            <label className="mb-1 block font-semibold text-copy">Reason</label>
             <input
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Supplier poultry cost revision"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
               required
             />
           </div>
@@ -406,14 +406,14 @@ export function PricingPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {submitting
                 ? 'Submitting...'

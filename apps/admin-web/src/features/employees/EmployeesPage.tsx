@@ -140,7 +140,7 @@ export function EmployeesPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-2 text-xs font-semibold text-white hover:bg-action-hover"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Staff Member
@@ -149,7 +149,7 @@ export function EmployeesPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -167,10 +167,10 @@ export function EmployeesPage() {
           description="Add cashiers or administrators to enable POS terminal and admin authentication."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+        <div className="overflow-hidden rounded-xl border border-line bg-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#344158] bg-[#202B40] text-xs font-semibold text-[#B8C4D9]">
+              <thead className="border-b border-line bg-surface text-xs font-semibold text-copy">
                 <tr>
                   <th className="px-4 py-3">Staff Member</th>
                   <th className="px-4 py-3">Role &amp; Status</th>
@@ -182,15 +182,15 @@ export function EmployeesPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#344158] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {employees.map((emp) => (
                   <tr
                     key={emp.id}
-                    className={`transition-colors hover:bg-[#202B40] ${!emp.isActive ? 'opacity-65' : ''}`}
+                    className={`transition-colors hover:bg-surface ${!emp.isActive ? 'opacity-65' : ''}`}
                   >
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#F2F5FC]">{emp.fullName}</div>
-                      <div className="text-[11px] text-[#8295C1]">
+                      <div className="font-semibold text-ink">{emp.fullName}</div>
+                      <div className="text-[11px] text-muted">
                         @{emp.username}
                         {emp.phone ? ` · ${emp.phone}` : ''}
                       </div>
@@ -205,19 +205,19 @@ export function EmployeesPage() {
                         </StatusPill>
                       </div>
                     </td>
-                    <td className="tabular-nums px-4 py-3 text-right font-medium text-[#B8C4D9]">
+                    <td className="tabular-nums px-4 py-3 text-right font-medium text-copy">
                       {formatBps(emp.maxDiscountBps)}
                     </td>
-                    <td className="tabular-nums px-4 py-3 text-right font-semibold text-[#F2F5FC]">
+                    <td className="tabular-nums px-4 py-3 text-right font-semibold text-ink">
                       {emp.metrics.invoiceCount}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#E7BB58]">
+                    <td className="px-4 py-3 text-right font-semibold text-link">
                       <MoneyText paise={emp.metrics.totalSalesPaise} />
                     </td>
-                    <td className="px-4 py-3 text-right text-[#B8C4D9]">
+                    <td className="px-4 py-3 text-right text-copy">
                       <MoneyText paise={emp.metrics.totalDiscountsPaise} />
                     </td>
-                    <td className="tabular-nums px-4 py-3 text-right text-[#B8C4D9]">
+                    <td className="tabular-nums px-4 py-3 text-right text-copy">
                       {emp.metrics.refundsCount} / {emp.metrics.cancelledCount}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -225,7 +225,7 @@ export function EmployeesPage() {
                         <button
                           type="button"
                           onClick={() => void openActivityDrawer(emp)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-edge bg-raised px-2.5 py-1 font-medium text-ink hover:bg-field"
                         >
                           <Activity className="h-3 w-3" />
                           Activity
@@ -233,7 +233,7 @@ export function EmployeesPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(emp)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-edge bg-raised px-2.5 py-1 font-medium text-ink hover:bg-field"
                         >
                           <Pencil className="h-3 w-3" />
                           Edit
@@ -259,45 +259,45 @@ export function EmployeesPage() {
 
           {!editing && (
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Username</label>
+              <label className="mb-1 block font-semibold text-copy">Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="cashier1"
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
                 required
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Full Name</label>
+            <label className="mb-1 block font-semibold text-copy">Full Name</label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Phone</label>
+              <label className="mb-1 block font-semibold text-copy">Phone</label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Role</label>
+              <label className="mb-1 block font-semibold text-copy">Role</label>
               <select
                 value={roleCode}
                 onChange={(e) => setRoleCode(e.target.value as RoleCode)}
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               >
                 <option value={RoleCode.CASHIER}>CASHIER</option>
                 <option value={RoleCode.ADMIN}>ADMIN</option>
@@ -306,7 +306,7 @@ export function EmployeesPage() {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">
+            <label className="mb-1 block font-semibold text-copy">
               Max Discount Cap (%)
             </label>
             <input
@@ -316,12 +316,12 @@ export function EmployeesPage() {
               step="0.5"
               value={maxDiscountPct}
               onChange={(e) => setMaxDiscountPct(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] tabular-nums focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink tabular-nums focus:border-link focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">
+            <label className="mb-1 block font-semibold text-copy">
               Recovery Gmail (Optional — for Admin OTP Password Reset)
             </label>
             <input
@@ -329,12 +329,12 @@ export function EmployeesPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="owner@gmail.com"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">
+            <label className="mb-1 block font-semibold text-copy">
               {editing ? 'Reset Password (leave blank to keep current)' : 'Initial Password (min 8 chars)'}
             </label>
             <input
@@ -343,12 +343,12 @@ export function EmployeesPage() {
               onChange={(e) => setPassword(e.target.value)}
               minLength={editing && !password ? undefined : 8}
               required={!editing}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
 
           {editing && (
-            <label className="flex items-center gap-2 font-medium text-[#B8C4D9]">
+            <label className="flex items-center gap-2 font-medium text-copy">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -362,14 +362,14 @@ export function EmployeesPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {saving ? 'Saving...' : editing ? 'Save Staff Changes' : 'Create Employee'}
             </button>
@@ -388,14 +388,14 @@ export function EmployeesPage() {
         {activityData && (
           <div className="space-y-5 text-xs">
             <div>
-              <h3 className="mb-2 font-semibold uppercase tracking-wide text-[#8295C1]">
+              <h3 className="mb-2 font-semibold uppercase tracking-wide text-muted">
                 Role &amp; Effective Permissions ({activityData.role ?? '—'})
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {activityData.permissions.map((perm) => (
                   <span
                     key={perm}
-                    className="rounded-md border border-[#344158] bg-[#202B40] px-2 py-0.5 font-mono text-[11px] text-[#B8C4D9]"
+                    className="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-[11px] text-copy"
                   >
                     {perm}
                   </span>
@@ -404,24 +404,24 @@ export function EmployeesPage() {
             </div>
 
             <div>
-              <h3 className="mb-2 font-semibold uppercase tracking-wide text-[#8295C1]">
+              <h3 className="mb-2 font-semibold uppercase tracking-wide text-muted">
                 Recent Audit Activity ({activityData.activityLogs.length})
               </h3>
-              <div className="divide-y divide-[#344158] rounded-lg border border-[#344158] bg-[#202B40]">
+              <div className="divide-y divide-line rounded-lg border border-line bg-surface">
                 {activityData.activityLogs.length === 0 ? (
-                  <div className="p-4 text-center text-[#8295C1]">No logged actions yet.</div>
+                  <div className="p-4 text-center text-muted">No logged actions yet.</div>
                 ) : (
                   activityData.activityLogs.map((log) => (
                     <div key={log.id} className="px-3 py-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono font-semibold text-[#F2F5FC]">
+                        <span className="font-mono font-semibold text-ink">
                           {log.action}
                         </span>
-                        <span className="text-[11px] text-[#8295C1]">
+                        <span className="text-[11px] text-muted">
                           {formatDateTime(log.occurredAt)}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[#8295C1]">
+                      <div className="mt-0.5 text-[11px] text-muted">
                         {log.affectedTable}:{log.affectedId}
                         {log.reason ? ` · ${log.reason}` : ''}
                       </div>

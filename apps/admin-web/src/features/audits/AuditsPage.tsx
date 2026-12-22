@@ -104,11 +104,11 @@ export function AuditsPage() {
   const userNameMap = new Map(employees.map((e) => [e.id, e.fullName]));
   const storageBarClass =
     !dbStorage
-      ? 'bg-[#243E8C]'
+      ? 'bg-secondary'
       : dbStorage.usedPercent >= 85
         ? 'bg-rose-500'
         : dbStorage.usedPercent >= 65
-          ? 'bg-[#E7BB58]'
+          ? 'bg-action'
           : 'bg-emerald-400';
 
   return (
@@ -120,7 +120,7 @@ export function AuditsPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-field"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -131,21 +131,21 @@ export function AuditsPage() {
       {dbStorage && (
         <section
           aria-label="Database storage usage"
-          className="mb-5 rounded-xl border border-[#344158] bg-[#1A2539] px-5 py-4"
+          className="mb-5 rounded-xl border border-line bg-panel px-5 py-4"
         >
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-3">
-              <div className="rounded-lg border border-[#344158] bg-[#202B40] p-2 text-[#E7BB58]">
+              <div className="rounded-lg border border-line bg-surface p-2 text-link">
                 <Database className="h-4 w-4" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-semibold text-[#F2F5FC]">Database Storage</h2>
-                  <span className="rounded-full border border-[#344158] bg-[#202B40] px-2 py-0.5 text-[11px] font-medium text-[#B8C4D9]">
+                  <h2 className="text-sm font-semibold text-ink">Database Storage</h2>
+                  <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-copy">
                     {dbStorage.planLabel}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#8295C1]">
+                <p className="mt-0.5 text-[11px] text-muted">
                   Live PostgreSQL size checked {formatDateTime(dbStorage.checkedAt)}
                 </p>
               </div>
@@ -153,27 +153,27 @@ export function AuditsPage() {
 
             <div className="flex flex-wrap items-center gap-5 text-xs">
               <div>
-                <div className="text-[11px] text-[#8295C1]">Free space</div>
-                <div className="font-mono text-sm font-bold text-emerald-300 tabular-nums">
+                <div className="text-[11px] text-muted">Free space</div>
+                <div className="font-mono text-sm font-bold text-good tabular-nums">
                   {formatBytes(dbStorage.freeBytes)}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-[#8295C1]">Used</div>
-                <div className="font-mono text-sm font-semibold text-[#F2F5FC] tabular-nums">
+                <div className="text-[11px] text-muted">Used</div>
+                <div className="font-mono text-sm font-semibold text-ink tabular-nums">
                   {formatBytes(dbStorage.usedBytes)}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-[#8295C1]">Usage</div>
-                <div className="font-mono text-sm font-semibold text-[#E7BB58] tabular-nums">
+                <div className="text-[11px] text-muted">Usage</div>
+                <div className="font-mono text-sm font-semibold text-link tabular-nums">
                   {dbStorage.usedPercent.toFixed(1)}%
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#0B1220]">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface">
             <div
               className={`h-full rounded-full transition-all ${storageBarClass}`}
               style={{ width: `${Math.max(1.5, Math.min(100, dbStorage.usedPercent))}%` }}
@@ -185,13 +185,13 @@ export function AuditsPage() {
               {dbStorage.topTables.map((tbl) => (
                 <span
                   key={tbl.name}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#344158] bg-[#202B40] px-2.5 py-1 text-[11px] text-[#B8C4D9]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-[11px] text-copy"
                 >
-                  <span className="font-mono text-[#F2F5FC]">{tbl.name}</span>
-                  <span className="text-[#46536A]">·</span>
+                  <span className="font-mono text-ink">{tbl.name}</span>
+                  <span className="text-muted">·</span>
                   <span className="tabular-nums">{tbl.rowCount} rows</span>
-                  <span className="text-[#46536A]">·</span>
-                  <span className="tabular-nums text-[#8295C1]">{formatBytes(tbl.sizeBytes)}</span>
+                  <span className="text-muted">·</span>
+                  <span className="tabular-nums text-muted">{formatBytes(tbl.sizeBytes)}</span>
                 </span>
               ))}
             </div>
@@ -199,26 +199,26 @@ export function AuditsPage() {
         </section>
       )}
 
-      <div className="mb-5 grid gap-3 rounded-xl border border-[#344158] bg-[#1A2539] p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-5 grid gap-3 rounded-xl border border-line bg-panel p-4 sm:grid-cols-2 lg:grid-cols-5">
         <input
           type="text"
           value={action}
           onChange={(e) => setAction(e.target.value)}
           placeholder="Action code (e.g. PRICE_CHANGED)"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-link focus:outline-none"
         />
         <input
           type="text"
           value={affectedTable}
           onChange={(e) => setAffectedTable(e.target.value)}
           placeholder="Table (e.g. invoices)"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-link focus:outline-none"
         />
         <select
           value={userId}
           onChange={(e) => setUserId(e.target.value)}
           aria-label="Filter by actor"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         >
           <option value="">All staff</option>
           {employees.map((emp) => (
@@ -232,14 +232,14 @@ export function AuditsPage() {
           value={from}
           onChange={(e) => setFrom(e.target.value)}
           aria-label="From date"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         />
         <input
           type="date"
           value={to}
           onChange={(e) => setTo(e.target.value)}
           aria-label="To date"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         />
       </div>
 
@@ -257,10 +257,10 @@ export function AuditsPage() {
           description="Try clearing the action, table, or date filters."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+        <div className="overflow-hidden rounded-xl border border-line bg-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#344158] bg-[#202B40] text-xs font-semibold text-[#B8C4D9]">
+              <thead className="border-b border-line bg-surface text-xs font-semibold text-copy">
                 <tr>
                   <th className="px-4 py-3">Time (IST)</th>
                   <th className="px-4 py-3">Event</th>
@@ -270,18 +270,18 @@ export function AuditsPage() {
                   <th className="px-4 py-3 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#344158] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {logs.map((log) => (
-                  <tr key={log.id} className="transition-colors hover:bg-[#202B40]">
-                    <td className="px-4 py-3 whitespace-nowrap text-[#8295C1]">
+                  <tr key={log.id} className="transition-colors hover:bg-surface">
+                    <td className="px-4 py-3 whitespace-nowrap text-muted">
                       {formatDateTime(log.occurredAt)}
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#F2F5FC]">
+                    <td className="px-4 py-3 font-medium text-ink">
                       {formatAuditAction(log.action)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[#F2F5FC]">
+                        <span className="text-ink">
                           {log.userId
                             ? (userNameMap.get(log.userId) ?? log.userId.slice(0, 8))
                             : 'System'}
@@ -291,17 +291,17 @@ export function AuditsPage() {
                         </StatusPill>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-[#B8C4D9]">
+                    <td className="px-4 py-3 font-mono text-[11px] text-copy">
                       {log.affectedTable}:{log.affectedId.slice(0, 10)}
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-[#B8C4D9]">
+                    <td className="max-w-xs truncate px-4 py-3 text-copy">
                       {log.reason ?? '—'}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => setSelected(log)}
-                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-medium text-[#F2F5FC] transition-colors hover:bg-[#293750]"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-edge bg-raised px-2.5 py-1 font-medium text-ink transition-colors hover:bg-field"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         Inspect
@@ -327,30 +327,30 @@ export function AuditsPage() {
       >
         {selected && (
           <div className="space-y-5 text-xs">
-            <div className="flex items-center gap-2 rounded-lg border border-[#344158] bg-[#202B40] p-3">
-              <ShieldCheck className="h-4 w-4 text-[#E7BB58]" />
+            <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-3">
+              <ShieldCheck className="h-4 w-4 text-link" />
               <div>
-                <div className="font-semibold text-[#F2F5FC]">
+                <div className="font-semibold text-ink">
                   Actor role: {formatRoleLabel(selected.userRole)}
                 </div>
                 {selected.reason && (
-                  <div className="text-[#B8C4D9]">Reason: {selected.reason}</div>
+                  <div className="text-copy">Reason: {selected.reason}</div>
                 )}
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <h3 className="mb-1.5 font-semibold text-[#B8C4D9]">Previous Value</h3>
-                <pre className="max-h-96 overflow-auto rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 font-mono text-[11px] text-rose-100">
+                <h3 className="mb-1.5 font-semibold text-copy">Previous Value</h3>
+                <pre className="max-h-96 overflow-auto rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 font-mono text-[11px] text-danger">
                   {selected.previousValueJson !== null
                     ? JSON.stringify(selected.previousValueJson, null, 2)
                     : 'null'}
                 </pre>
               </div>
               <div>
-                <h3 className="mb-1.5 font-semibold text-[#B8C4D9]">New Value</h3>
-                <pre className="max-h-96 overflow-auto rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 font-mono text-[11px] text-emerald-100">
+                <h3 className="mb-1.5 font-semibold text-copy">New Value</h3>
+                <pre className="max-h-96 overflow-auto rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 font-mono text-[11px] text-good">
                   {selected.newValueJson !== null
                     ? JSON.stringify(selected.newValueJson, null, 2)
                     : 'null'}

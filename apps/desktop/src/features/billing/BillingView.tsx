@@ -455,7 +455,7 @@ export function BillingView({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col gap-2.5 bg-[#111827] p-3">
+    <div className="pos-billing flex h-full min-h-0 flex-1 flex-col gap-3 bg-[#171613] p-3 sm:p-4">
       {(bannerError || bannerInfo) && (
         <div
           className={`flex items-center justify-between rounded-xl border px-4 py-2 text-sm font-medium ${
@@ -485,9 +485,9 @@ export function BillingView({
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[230px_1fr_400px]">
+      <div className="pos-workbench grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-[210px_minmax(0,1fr)_360px] 2xl:grid-cols-[230px_minmax(0,1fr)_390px]">
         {/* LEFT PANE: Order Type, Search (F2), Categories */}
-        <aside className="flex min-h-0 flex-col gap-3 rounded-2xl border border-[#344158] bg-[#1A2539] p-3">
+        <aside className="pos-category-panel flex min-h-0 flex-col gap-3 rounded-2xl border border-[#464239] bg-[#211F1A] p-3">
           <div>
             <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8295C1]">
               Order Type
@@ -504,7 +504,7 @@ export function BillingView({
                     className={`rounded-xl px-2.5 py-2 text-xs font-bold transition ${
                       active
                         ? 'bg-[#cc3811] text-white shadow-sm'
-                        : 'border border-[#344158] bg-[#252F43] text-[#B8C4D9] hover:border-[#46536A] hover:text-[#F2F5FC]'
+                        : 'border border-[#464239] bg-[#343028] text-[#E9E3D8] hover:border-[#746B5D] hover:text-[#FFF3DD]'
                     }`}
                   >
                     {ot.label}
@@ -524,7 +524,7 @@ export function BillingView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search item (F2)"
                 aria-label="Search menu items"
-                className="w-full rounded-xl border border-[#46536A] bg-[#293750] py-3 pl-9 pr-10 text-sm font-medium text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="pos-menu-search w-full rounded-xl border border-[#504A3F] bg-[#2B2822] py-3 pl-9 pr-10 text-sm font-medium text-[#FFF3DD] placeholder-[#AAA397] focus:border-[#FF9566] focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -591,7 +591,7 @@ export function BillingView({
         </aside>
 
         {/* CENTER PANE: Fast-Tap Product Grid */}
-        <section className="flex min-h-0 flex-col rounded-2xl border border-[#344158] bg-[#1A2539] p-3.5">
+        <section className="pos-menu-panel flex min-h-0 flex-col rounded-2xl border border-[#464239] bg-[#211F1A] p-3.5 sm:p-4">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-[#F2F5FC]">
@@ -657,8 +657,8 @@ export function BillingView({
                     onClick={() => handleProductTap(product)}
                     className={`group flex flex-col justify-between rounded-xl border p-3 text-left transition ${
                       product.isAvailable
-                        ? 'border-[#344158] bg-[#202B40] hover:border-[#E7BB58]/70 hover:bg-[#252F43] active:scale-[0.98]'
-                        : 'cursor-not-allowed border-[#344158]/60 bg-[#202B40]/40 opacity-50'
+                        ? 'border-[#464239] bg-[#2B2822] hover:border-[#E4481B]/70 hover:bg-[#343028] active:scale-[0.98]'
+                        : 'cursor-not-allowed border-[#464239]/60 bg-[#2B2822]/40 opacity-50'
                     }`}
                   >
                     <div>
@@ -670,7 +670,7 @@ export function BillingView({
                             className="h-11 w-11 rounded-lg border border-[#344158] object-cover"
                           />
                         ) : (
-                          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#35425A] text-xs font-black tracking-wider text-[#F2F5FC] transition group-hover:bg-[#243E8C] group-hover:text-[#E7BB58]">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#464239] text-xs font-black tracking-wider text-[#FFF3DD] transition group-hover:bg-[#E4481B] group-hover:text-white">
                             {getInitials(product.name)}
                           </div>
                         )}
@@ -683,7 +683,7 @@ export function BillingView({
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-1">
-                      <span className="text-sm font-black tabular-nums text-[#E7BB58]">
+                      <span className="text-sm font-black tabular-nums text-[#FF9566]">
                         {formatPaise(displayPrice)}
                       </span>
                       {!product.isAvailable ? (
@@ -702,8 +702,8 @@ export function BillingView({
         </section>
 
         {/* RIGHT PANE: Live Cart, Discounts, GST Summary & Actions */}
-        <aside className="flex min-h-0 flex-col rounded-2xl border border-[#344158] bg-[#1A2539]">
-          <div className="flex items-center justify-between rounded-t-2xl border-b border-[#344158] bg-[#0B1220] px-4 py-3">
+        <aside className="pos-cart-panel flex min-h-0 flex-col rounded-2xl border border-[#464239] bg-[#211F1A]">
+          <div className="flex items-center justify-between rounded-t-2xl border-b border-[#464239] bg-[#2B2822] px-4 py-3">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold text-[#F2F5FC]">
@@ -761,7 +761,7 @@ export function BillingView({
                 return (
                   <div
                     key={line.lineKey}
-                    className="rounded-xl border border-[#344158] bg-[#202B40] p-2.5"
+                    className="rounded-xl border border-[#464239] bg-[#2B2822] p-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
@@ -840,7 +840,7 @@ export function BillingView({
           </div>
 
           {/* Discount, GST Summary & Actions */}
-          <div className="space-y-3 rounded-b-2xl border-t border-[#344158] bg-[#0B1220] p-3.5">
+          <div className="space-y-3 rounded-b-2xl border-t border-[#464239] bg-[#2B2822] p-3.5">
             {/* Discount Box */}
             <div className="space-y-2 rounded-xl border border-[#344158] bg-[#1A2539] p-2.5">
               <div className="flex items-center justify-between gap-2">

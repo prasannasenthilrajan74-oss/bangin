@@ -47,22 +47,22 @@ function commandLabel(commandType: string): string {
 function commandStatusMeta(status: string): { label: string; dot: string; text: string } {
   switch (status) {
     case 'ACKNOWLEDGED':
-      return { label: 'Received', dot: 'bg-emerald-400', text: 'text-emerald-300' };
+      return { label: 'Received', dot: 'bg-emerald-400', text: 'text-good' };
     case 'FAILED':
-      return { label: 'Failed', dot: 'bg-rose-400', text: 'text-rose-300' };
+      return { label: 'Failed', dot: 'bg-rose-400', text: 'text-danger' };
     case 'SENT':
     case 'DELIVERED':
-      return { label: 'Sent', dot: 'bg-sky-400', text: 'text-sky-300' };
+      return { label: 'Sent', dot: 'bg-sky-400', text: 'text-info' };
     case 'PENDING':
-      return { label: 'Pending', dot: 'bg-[#E7BB58]', text: 'text-[#E7BB58]' };
+      return { label: 'Pending', dot: 'bg-action', text: 'text-link' };
     default:
       return {
         label: status
           .toLowerCase()
           .replace(/_/g, ' ')
           .replace(/\b\w/g, (ch) => ch.toUpperCase()),
-        dot: 'bg-[#8295C1]',
-        text: 'text-[#B8C4D9]',
+        dot: 'bg-muted',
+        text: 'text-copy',
       };
   }
 }
@@ -234,7 +234,7 @@ export function DevicesPage() {
             <button
               type="button"
               onClick={() => void load()}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-edge bg-raised px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-field"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -248,7 +248,7 @@ export function DevicesPage() {
                 setEnrollError(null);
                 setEnrollOpen(true);
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] transition-colors hover:bg-[#ECC66E]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-action px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-action-hover"
             >
               <KeyRound className="h-3.5 w-3.5" />
               Add Terminal
@@ -258,7 +258,7 @@ export function DevicesPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -290,19 +290,19 @@ export function DevicesPage() {
             return (
               <div
                 key={dev.id}
-                className="rounded-xl border border-[#344158] bg-[#1A2539] p-5"
+                className="rounded-xl border border-line bg-panel p-5"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                    <div className="shrink-0 rounded-lg border border-[#344158] bg-[#202B40] p-2.5 text-[#E7BB58]">
+                    <div className="shrink-0 rounded-lg border border-line bg-surface p-2.5 text-link">
                       <MonitorSmartphone className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-base font-semibold text-[#F2F5FC]">
+                        <h2 className="text-base font-semibold text-ink">
                           {dev.deviceName}
                         </h2>
-                        <span className="rounded border border-[#344158] bg-[#202B40] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B8C4D9]">
+                        <span className="rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] font-semibold text-copy">
                           #{dev.deviceCode}
                         </span>
                         <StatusPill
@@ -321,56 +321,56 @@ export function DevicesPage() {
 
                       <dl className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-4">
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">App</dt>
-                          <dd className="mt-0.5 font-mono font-semibold text-[#F2F5FC]">
+                          <dt className="text-[11px] text-muted">App</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-ink">
                             v{dev.appVersion}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">Menu</dt>
-                          <dd className="mt-0.5 font-mono font-semibold text-[#F2F5FC]">
+                          <dt className="text-[11px] text-muted">Menu</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-ink">
                             v{dev.lastMenuVersion}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">Heartbeat</dt>
-                          <dd className="mt-0.5 font-medium text-[#B8C4D9]">
+                          <dt className="text-[11px] text-muted">Heartbeat</dt>
+                          <dd className="mt-0.5 font-medium text-copy">
                             {formatRelativeSyncAge(dev.lastHeartbeatAt)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">Last Sync</dt>
-                          <dd className="mt-0.5 font-medium text-[#B8C4D9]">
+                          <dt className="text-[11px] text-muted">Last Sync</dt>
+                          <dd className="mt-0.5 font-medium text-copy">
                             {formatRelativeSyncAge(dev.lastSyncAt)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">Pending</dt>
-                          <dd className="mt-0.5 tabular-nums font-semibold text-[#F2F5FC]">
+                          <dt className="text-[11px] text-muted">Pending</dt>
+                          <dd className="mt-0.5 tabular-nums font-semibold text-ink">
                             {dev.pendingUploadCount}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">Failed</dt>
+                          <dt className="text-[11px] text-muted">Failed</dt>
                           <dd
                             className={`mt-0.5 tabular-nums font-semibold ${
-                              dev.failedUploadCount > 0 ? 'text-rose-300' : 'text-[#F2F5FC]'
+                              dev.failedUploadCount > 0 ? 'text-danger' : 'text-ink'
                             }`}
                           >
                             {dev.failedUploadCount}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">Backup</dt>
-                          <dd className="mt-0.5 font-medium text-[#B8C4D9]">
+                          <dt className="text-[11px] text-muted">Backup</dt>
+                          <dd className="mt-0.5 font-medium text-copy">
                             {dev.lastBackupAt ? formatDateTime(dev.lastBackupAt) : 'None yet'}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-[#8295C1]">SQLite</dt>
+                          <dt className="text-[11px] text-muted">SQLite</dt>
                           <dd
                             className={`mt-0.5 font-semibold ${
-                              dev.dbIntegrityOk ? 'text-emerald-300' : 'text-rose-300'
+                              dev.dbIntegrityOk ? 'text-good' : 'text-danger'
                             }`}
                           >
                             {dev.dbIntegrityOk ? 'Healthy' : 'Check required'}
@@ -388,9 +388,9 @@ export function DevicesPage() {
                       <button
                         type="button"
                         onClick={() => void handleQuickCommand(dev, RemoteCommandType.MENU_SYNC)}
-                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-field"
                       >
-                        <RefreshCw className="h-3.5 w-3.5 text-[#B8C4D9]" />
+                        <RefreshCw className="h-3.5 w-3.5 text-copy" />
                         Sync Menu
                       </button>
 
@@ -399,11 +399,11 @@ export function DevicesPage() {
                         aria-haspopup="menu"
                         aria-expanded={menuOpen}
                         onClick={() => setOpenMenuDeviceId(menuOpen ? null : dev.id)}
-                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#46536A] bg-[#202B40] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-edge bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-field"
                       >
                         More
                         <ChevronDown
-                          className={`h-3.5 w-3.5 text-[#8295C1] transition-transform ${
+                          className={`h-3.5 w-3.5 text-muted transition-transform ${
                             menuOpen ? 'rotate-180' : ''
                           }`}
                         />
@@ -412,7 +412,7 @@ export function DevicesPage() {
                       {menuOpen && (
                         <div
                           role="menu"
-                          className="absolute top-full right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-xl border border-[#46536A] bg-[#1A2539] py-1 shadow-xl"
+                          className="absolute top-full right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-xl border border-edge bg-panel py-1 shadow-xl"
                         >
                           <button
                             type="button"
@@ -420,9 +420,9 @@ export function DevicesPage() {
                             onClick={() =>
                               void handleQuickCommand(dev, RemoteCommandType.CONFIG_UPDATE)
                             }
-                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#252F43]"
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-raised"
                           >
-                            <Settings2 className="h-3.5 w-3.5 text-[#8295C1]" />
+                            <Settings2 className="h-3.5 w-3.5 text-muted" />
                             Push Settings
                           </button>
                           <button
@@ -431,9 +431,9 @@ export function DevicesPage() {
                             onClick={() =>
                               void handleQuickCommand(dev, RemoteCommandType.APP_UPDATE_NOTIFY)
                             }
-                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#252F43]"
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-raised"
                           >
-                            <Sparkles className="h-3.5 w-3.5 text-[#E7BB58]" />
+                            <Sparkles className="h-3.5 w-3.5 text-link" />
                             Notify App Update
                           </button>
                           <button
@@ -445,12 +445,12 @@ export function DevicesPage() {
                               setCmdType(RemoteCommandType.MENU_SYNC);
                               setCmdNote('');
                             }}
-                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#F2F5FC] transition-colors hover:bg-[#252F43]"
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-raised"
                           >
-                            <Send className="h-3.5 w-3.5 text-[#8295C1]" />
+                            <Send className="h-3.5 w-3.5 text-muted" />
                             Custom Command
                           </button>
-                          <div className="my-1 border-t border-[#344158]" />
+                          <div className="my-1 border-t border-line" />
                           <button
                             type="button"
                             role="menuitem"
@@ -459,7 +459,7 @@ export function DevicesPage() {
                               setRevokeTarget(dev);
                               setRevokeReason('');
                             }}
-                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/15"
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-danger transition-colors hover:bg-rose-500/15"
                           >
                             <ShieldOff className="h-3.5 w-3.5" />
                             Revoke Terminal
@@ -471,8 +471,8 @@ export function DevicesPage() {
                 </div>
 
                 {dev.recentCommands.length > 0 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#344158] pt-3">
-                    <span className="mr-1 text-[11px] font-medium text-[#8295C1]">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <span className="mr-1 text-[11px] font-medium text-muted">
                       Recent commands:
                     </span>
                     {dev.recentCommands.slice(0, 3).map((cmd) => {
@@ -480,13 +480,13 @@ export function DevicesPage() {
                       return (
                         <div
                           key={cmd.id}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#344158] bg-[#202B40] px-2.5 py-1 text-[11px]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px]"
                         >
                           <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-                          <span className="font-medium text-[#F2F5FC]">
+                          <span className="font-medium text-ink">
                             {commandLabel(cmd.commandType)}
                           </span>
-                          <span className="text-[#46536A]">·</span>
+                          <span className="text-muted">·</span>
                           <span className={`font-medium ${meta.text}`}>{meta.label}</span>
                         </div>
                       );
@@ -509,13 +509,13 @@ export function DevicesPage() {
         {generatedCode ? (
           <div className="space-y-4 text-xs">
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-300">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-good">
                 Pairing Code · Terminal #{generatedCode.deviceCode}
               </div>
-              <div className="mt-2 font-mono text-2xl font-bold tracking-widest text-[#F2F5FC]">
+              <div className="mt-2 font-mono text-2xl font-bold tracking-widest text-ink">
                 {generatedCode.enrollmentCode}
               </div>
-              <div className="mt-2 text-emerald-300/90">
+              <div className="mt-2 text-good/90">
                 Expires {formatDateTime(generatedCode.expiresAt)}
               </div>
             </div>
@@ -523,7 +523,7 @@ export function DevicesPage() {
               <button
                 type="button"
                 onClick={() => void navigator.clipboard?.writeText(generatedCode.enrollmentCode)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-2 font-semibold text-ink hover:bg-field"
               >
                 <Copy className="h-3.5 w-3.5" />
                 Copy Code
@@ -531,7 +531,7 @@ export function DevicesPage() {
               <button
                 type="button"
                 onClick={() => setEnrollOpen(false)}
-                className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+                className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
               >
                 Done
               </button>
@@ -541,18 +541,18 @@ export function DevicesPage() {
           <form onSubmit={handleGenerateCode} className="space-y-3 text-xs">
             {enrollError && <ErrorAlert message={enrollError} />}
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Terminal Name</label>
+              <label className="mb-1 block font-semibold text-copy">Terminal Name</label>
               <input
                 type="text"
                 value={deviceName}
                 onChange={(e) => setDeviceName(e.target.value)}
                 placeholder="Main Counter POS"
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">
+              <label className="mb-1 block font-semibold text-copy">
                 Terminal Code (1–2 chars, used in invoice serial numbers)
               </label>
               <input
@@ -561,7 +561,7 @@ export function DevicesPage() {
                 value={deviceCode}
                 onChange={(e) => setDeviceCode(e.target.value.toUpperCase())}
                 placeholder="1"
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink placeholder:text-muted focus:border-link focus:outline-none"
                 required
               />
             </div>
@@ -569,14 +569,14 @@ export function DevicesPage() {
               <button
                 type="button"
                 onClick={() => setEnrollOpen(false)}
-                className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={generating}
-                className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+                className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
               >
                 {generating ? 'Generating...' : 'Generate Code'}
               </button>
@@ -594,11 +594,11 @@ export function DevicesPage() {
       >
         <form onSubmit={handleSendCommand} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Action</label>
+            <label className="mb-1 block font-semibold text-copy">Action</label>
             <select
               value={cmdType}
               onChange={(e) => setCmdType(e.target.value as RemoteCommandType)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             >
               <option value={RemoteCommandType.MENU_SYNC}>Sync Menu</option>
               <option value={RemoteCommandType.CONFIG_UPDATE}>Push Settings</option>
@@ -606,27 +606,27 @@ export function DevicesPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Note (optional)</label>
+            <label className="mb-1 block font-semibold text-copy">Note (optional)</label>
             <input
               type="text"
               value={cmdNote}
               onChange={(e) => setCmdNote(e.target.value)}
               placeholder="Optional note recorded in audit log"
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setCmdTarget(null)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={sendingCmd}
-              className="rounded-lg bg-[#243E8C] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#2E4FA8]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {sendingCmd ? 'Queueing...' : 'Queue Command'}
             </button>
@@ -643,7 +643,7 @@ export function DevicesPage() {
       >
         <form onSubmit={handleRevoke} className="space-y-3 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">
+            <label className="mb-1 block font-semibold text-copy">
               Reason (recorded in audit log)
             </label>
             <textarea
@@ -651,7 +651,7 @@ export function DevicesPage() {
               onChange={(e) => setRevokeReason(e.target.value)}
               rows={3}
               placeholder="Terminal replaced or lost..."
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
               required
               minLength={3}
             />
@@ -660,14 +660,14 @@ export function DevicesPage() {
             <button
               type="button"
               onClick={() => setRevokeTarget(null)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={revoking}
-              className="rounded-lg border border-rose-500/40 bg-rose-600 px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-rose-500"
+              className="rounded-lg border border-rose-500/40 bg-rose-600 px-4 py-2 font-semibold text-ink hover:bg-rose-500"
             >
               {revoking ? 'Revoking...' : 'Confirm Revoke'}
             </button>

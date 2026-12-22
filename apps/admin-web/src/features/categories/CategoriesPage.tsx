@@ -111,7 +111,7 @@ export function CategoriesPage() {
               setNewOrder(String(categories.length + 1));
               setCreateOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-2 text-xs font-semibold text-[#0B1220] transition-colors hover:bg-[#ECC66E]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-action-hover"
           >
             <Plus className="h-3.5 w-3.5" />
             New Category
@@ -120,7 +120,7 @@ export function CategoriesPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -138,9 +138,9 @@ export function CategoriesPage() {
           description="Create your first category (e.g., Fried Chicken, Chicken Buckets, Mojitos) to organize products."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+        <div className="overflow-hidden rounded-xl border border-line bg-panel">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#344158] bg-[#202B40] text-xs font-semibold text-[#B8C4D9]">
+            <thead className="border-b border-line bg-surface text-xs font-semibold text-copy">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Category Name</th>
@@ -149,22 +149,22 @@ export function CategoriesPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#344158] text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {categories.map((cat) => (
                 <tr
                   key={cat.id}
-                  className={`transition-colors hover:bg-[#202B40] ${!cat.isActive ? 'opacity-65' : ''}`}
+                  className={`transition-colors hover:bg-surface ${!cat.isActive ? 'opacity-65' : ''}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
-                      <span className="tabular-nums w-6 font-semibold text-[#F2F5FC]">
+                      <span className="tabular-nums w-6 font-semibold text-ink">
                         {cat.displayOrder}
                       </span>
                       <button
                         type="button"
                         onClick={() => void moveOrder(cat, -1)}
                         aria-label={`Move ${cat.name} up`}
-                        className="rounded border border-[#46536A] bg-[#252F43] p-1 text-[#B8C4D9] hover:bg-[#293750] hover:text-[#F2F5FC]"
+                        className="rounded border border-edge bg-raised p-1 text-copy hover:bg-field hover:text-ink"
                       >
                         <ArrowUp className="h-3 w-3" />
                       </button>
@@ -172,19 +172,19 @@ export function CategoriesPage() {
                         type="button"
                         onClick={() => void moveOrder(cat, 1)}
                         aria-label={`Move ${cat.name} down`}
-                        className="rounded border border-[#46536A] bg-[#252F43] p-1 text-[#B8C4D9] hover:bg-[#293750] hover:text-[#F2F5FC]"
+                        className="rounded border border-edge bg-raised p-1 text-copy hover:bg-field hover:text-ink"
                       >
                         <ArrowDown className="h-3 w-3" />
                       </button>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[#F2F5FC]">{cat.name}</td>
+                  <td className="px-4 py-3 font-semibold text-ink">{cat.name}</td>
                   <td className="px-4 py-3">
                     <StatusPill tone={cat.isActive ? 'emerald' : 'slate'}>
                       {cat.isActive ? 'Active' : 'Inactive'}
                     </StatusPill>
                   </td>
-                  <td className="px-4 py-3 text-[#8295C1]">{formatDateTime(cat.updatedAt)}</td>
+                  <td className="px-4 py-3 text-muted">{formatDateTime(cat.updatedAt)}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <button
@@ -194,7 +194,7 @@ export function CategoriesPage() {
                           setEditName(cat.name);
                           setEditOrder(String(cat.displayOrder));
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-medium text-[#F2F5FC] hover:bg-[#293750]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-edge bg-raised px-2.5 py-1 font-medium text-ink hover:bg-field"
                       >
                         <Pencil className="h-3 w-3" />
                         Rename / Order
@@ -202,7 +202,7 @@ export function CategoriesPage() {
                       <button
                         type="button"
                         onClick={() => void toggleActive(cat)}
-                        className="rounded-lg border border-[#46536A] bg-[#252F43] px-2.5 py-1 font-medium text-[#B8C4D9] hover:bg-[#293750] hover:text-[#F2F5FC]"
+                        className="rounded-lg border border-edge bg-raised px-2.5 py-1 font-medium text-copy hover:bg-field hover:text-ink"
                       >
                         {cat.isActive ? 'Deactivate' : 'Activate'}
                       </button>
@@ -218,36 +218,36 @@ export function CategoriesPage() {
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="New Category">
         <form onSubmit={handleCreate} className="space-y-4 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Category Name</label>
+            <label className="mb-1 block font-semibold text-copy">Category Name</label>
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Display Order</label>
+            <label className="mb-1 block font-semibold text-copy">Display Order</label>
             <input
               type="number"
               value={newOrder}
               onChange={(e) => setNewOrder(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {submitting ? 'Creating...' : 'Create Category'}
             </button>
@@ -258,36 +258,36 @@ export function CategoriesPage() {
       <Modal open={editing !== null} onClose={() => setEditing(null)} title="Edit Category">
         <form onSubmit={handleEdit} className="space-y-4 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Category Name</label>
+            <label className="mb-1 block font-semibold text-copy">Category Name</label>
             <input
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Display Order</label>
+            <label className="mb-1 block font-semibold text-copy">Display Order</label>
             <input
               type="number"
               value={editOrder}
               onChange={(e) => setEditOrder(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="rounded-lg border border-[#46536A] bg-[#252F43] px-4 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+              className="rounded-lg border border-edge bg-raised px-4 py-2 font-semibold text-ink hover:bg-field"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+              className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
             >
               {submitting ? 'Saving...' : 'Save Category'}
             </button>

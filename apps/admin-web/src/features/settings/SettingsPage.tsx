@@ -137,7 +137,7 @@ export function SettingsPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-300">
+        <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-good">
           {notice}
         </div>
       )}
@@ -147,7 +147,7 @@ export function SettingsPage() {
         </div>
       )}
 
-      <div className="mb-5 inline-flex rounded-lg border border-[#344158] bg-[#1A2539] p-1 text-xs font-semibold">
+      <div className="mb-5 inline-flex rounded-lg border border-line bg-panel p-1 text-xs font-semibold">
         {(
           [
             ['shop', 'Shop & Receipt'],
@@ -161,8 +161,8 @@ export function SettingsPage() {
             onClick={() => setTab(id)}
             className={`rounded-md px-3.5 py-1.5 transition-colors ${
               tab === id
-                ? 'bg-[#243E8C] text-[#F2F5FC]'
-                : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
+                ? 'bg-tint text-link'
+                : 'text-copy hover:bg-surface hover:text-ink'
             }`}
           >
             {label}
@@ -178,16 +178,16 @@ export function SettingsPage() {
             <div className="grid gap-6 xl:grid-cols-3">
               <form
                 onSubmit={handleSaveBranch}
-                className="rounded-xl border border-[#344158] bg-[#1A2539] p-5 text-xs xl:col-span-2"
+                className="rounded-xl border border-line bg-panel p-5 text-xs xl:col-span-2"
               >
-                <div className="mb-4 flex items-center justify-between border-b border-[#344158] pb-3">
+                <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
                   <div>
-                    <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                    <h2 className="text-sm font-semibold text-ink">
                       Brand, Shop &amp; Receipt Profile
                     </h2>
-                    <p className="text-[#8295C1]">
+                    <p className="text-muted">
                       Invoice Prefix Code:{' '}
-                      <span className="font-mono font-semibold text-[#E7BB58]">
+                      <span className="font-mono font-semibold text-link">
                         {branch?.branchCode}
                       </span>
                     </p>
@@ -195,7 +195,7 @@ export function SettingsPage() {
                   <button
                     type="submit"
                     disabled={savingBranch}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {savingBranch ? 'Saving...' : 'Save & Push to POS'}
@@ -204,94 +204,94 @@ export function SettingsPage() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">Brand Name</label>
+                    <label className="mb-1 block font-semibold text-copy">Brand Name</label>
                     <input
                       type="text"
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">Shop Name</label>
+                    <label className="mb-1 block font-semibold text-copy">Shop Name</label>
                     <input
                       type="text"
                       value={shopName}
                       onChange={(e) => setShopName(e.target.value)}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">Phone</label>
+                    <label className="mb-1 block font-semibold text-copy">Phone</label>
                     <input
                       type="text"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">
+                    <label className="mb-1 block font-semibold text-copy">
                       GST State Code (2-digit)
                     </label>
                     <input
                       type="text"
                       value={stateCode}
                       onChange={(e) => setStateCode(e.target.value)}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink focus:border-link focus:outline-none"
                       required
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">GSTIN</label>
+                    <label className="mb-1 block font-semibold text-copy">GSTIN</label>
                     <input
                       type="text"
                       value={gstin}
                       onChange={(e) => setGstin(e.target.value)}
                       placeholder="Optional until registered"
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink placeholder:text-muted focus:border-link focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">Shop Address</label>
+                    <label className="mb-1 block font-semibold text-copy">Shop Address</label>
                     <textarea
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       rows={2}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                       required
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">Receipt Header</label>
+                    <label className="mb-1 block font-semibold text-copy">Receipt Header</label>
                     <textarea
                       value={receiptHeader}
                       onChange={(e) => setReceiptHeader(e.target.value)}
                       rows={2}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block font-semibold text-[#B8C4D9]">Receipt Footer</label>
+                    <label className="mb-1 block font-semibold text-copy">Receipt Footer</label>
                     <textarea
                       value={receiptFooter}
                       onChange={(e) => setReceiptFooter(e.target.value)}
                       rows={2}
-                      className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+                      className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
                     />
                   </div>
                 </div>
               </form>
 
-              {/* Live Thermal Receipt Preview (paper stays white/black inside dark #0B1220 frame) */}
-              <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5">
-                <div className="mb-3 flex items-center gap-2 border-b border-[#344158] pb-3">
-                  <Receipt className="h-4 w-4 text-[#E7BB58]" />
-                  <h2 className="text-sm font-semibold text-[#F2F5FC]">Live Receipt Preview</h2>
+              {/* Live Thermal Receipt Preview (paper stays white/black inside dark var(--color-surface) frame) */}
+              <div className="rounded-xl border border-line bg-panel p-5">
+                <div className="mb-3 flex items-center gap-2 border-b border-line pb-3">
+                  <Receipt className="h-4 w-4 text-link" />
+                  <h2 className="text-sm font-semibold text-ink">Live Receipt Preview</h2>
                 </div>
-                <div className="rounded-lg border border-[#344158] bg-[#0B1220] p-4">
+                <div className="rounded-lg border border-line bg-surface p-4">
                   <div className="mx-auto max-w-[280px] rounded-md border border-dashed border-neutral-400 bg-white p-4 font-mono text-[11px] leading-relaxed text-black shadow-lg">
                     <div className="text-center">
                       <div className="text-sm font-bold">{brandName || "Bangin'"}</div>
@@ -326,21 +326,21 @@ export function SettingsPage() {
           )}
 
           {tab === 'backups' && backupPolicy && (
-            <div className="max-w-2xl rounded-xl border border-[#344158] bg-[#1A2539] p-5 text-xs">
-              <div className="mb-4 flex items-center gap-2 border-b border-[#344158] pb-3">
-                <HardDriveDownload className="h-4 w-4 text-[#E7BB58]" />
-                <h2 className="text-sm font-semibold text-[#F2F5FC]">Backup Retention Policy</h2>
+            <div className="max-w-2xl rounded-xl border border-line bg-panel p-5 text-xs">
+              <div className="mb-4 flex items-center gap-2 border-b border-line pb-3">
+                <HardDriveDownload className="h-4 w-4 text-link" />
+                <h2 className="text-sm font-semibold text-ink">Backup Retention Policy</h2>
               </div>
               <dl className="space-y-3">
-                <div className="flex justify-between border-b border-[#344158] pb-2">
-                  <dt className="text-[#8295C1]">Retention Period</dt>
-                  <dd className="tabular-nums font-semibold text-[#F2F5FC]">
+                <div className="flex justify-between border-b border-line pb-2">
+                  <dt className="text-muted">Retention Period</dt>
+                  <dd className="tabular-nums font-semibold text-ink">
                     {backupPolicy.retentionDays} days
                   </dd>
                 </div>
-                <div className="flex justify-between border-b border-[#344158] pb-2">
-                  <dt className="text-[#8295C1]">Storage Backend</dt>
-                  <dd className="font-semibold uppercase text-[#E7BB58]">
+                <div className="flex justify-between border-b border-line pb-2">
+                  <dt className="text-muted">Storage Backend</dt>
+                  <dd className="font-semibold uppercase text-link">
                     {backupPolicy.storageDriver}
                   </dd>
                 </div>
@@ -349,23 +349,23 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setShowAdvancedBackup((v) => !v)}
-                className="mt-4 text-xs font-semibold text-[#E7BB58] hover:underline"
+                className="mt-4 text-xs font-semibold text-link hover:underline"
               >
                 {showAdvancedBackup ? 'Hide server path details' : 'Show server path details'}
               </button>
 
               {showAdvancedBackup && (
-                <dl className="mt-3 space-y-2 rounded-lg border border-[#344158] bg-[#0B1220] p-3 font-mono text-[11px] text-[#B8C4D9]">
+                <dl className="mt-3 space-y-2 rounded-lg border border-line bg-surface p-3 font-mono text-[11px] text-copy">
                   <div>
-                    <dt className="text-[#8295C1]">Backup Directory</dt>
+                    <dt className="text-muted">Backup Directory</dt>
                     <dd>{backupPolicy.backupDir}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#8295C1]">Backup Script</dt>
+                    <dt className="text-muted">Backup Script</dt>
                     <dd>{backupPolicy.pgBackupScript}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#8295C1]">Restore Script</dt>
+                    <dt className="text-muted">Restore Script</dt>
                     <dd>{backupPolicy.pgRestoreScript}</dd>
                   </div>
                 </dl>
@@ -374,41 +374,41 @@ export function SettingsPage() {
           )}
 
           {tab === 'updates' && (
-            <div className="rounded-xl border border-[#344158] bg-[#1A2539] p-5 text-xs">
-              <div className="mb-4 flex flex-col gap-2 border-b border-[#344158] pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="rounded-xl border border-line bg-panel p-5 text-xs">
+              <div className="mb-4 flex flex-col gap-2 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <UploadCloud className="h-4 w-4 text-[#E7BB58]" />
-                  <h2 className="text-sm font-semibold text-[#F2F5FC]">
+                  <UploadCloud className="h-4 w-4 text-link" />
+                  <h2 className="text-sm font-semibold text-ink">
                     Published Desktop Releases ({updates.length})
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPublishOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7BB58] px-3.5 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-2 font-semibold text-white hover:bg-action-hover"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Publish Release
                 </button>
               </div>
               {updates.length === 0 ? (
-                <p className="py-6 text-center text-[#8295C1]">
+                <p className="py-6 text-center text-muted">
                   No desktop app updates published yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[#344158]">
+                <div className="divide-y divide-line">
                   {updates.map((u) => (
                     <div key={u.id} className="py-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-[#F2F5FC]">
+                          <span className="font-mono text-sm font-bold text-ink">
                             v{u.version}
                           </span>
                           {u.isMandatory && <StatusPill tone="rose">Mandatory</StatusPill>}
                         </div>
-                        <span className="text-[#8295C1]">{formatDateTime(u.publishedAt)}</span>
+                        <span className="text-muted">{formatDateTime(u.publishedAt)}</span>
                       </div>
-                      <div className="mt-1 text-[#B8C4D9]">{u.releaseNotes}</div>
+                      <div className="mt-1 text-copy">{u.releaseNotes}</div>
                     </div>
                   ))}
                 </div>
@@ -426,60 +426,60 @@ export function SettingsPage() {
         <form onSubmit={handlePublishUpdate} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Version</label>
+              <label className="mb-1 block font-semibold text-copy">Version</label>
               <input
                 type="text"
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
                 placeholder="1.0.1"
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink placeholder:text-muted focus:border-link focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#B8C4D9]">Download URL</label>
+              <label className="mb-1 block font-semibold text-copy">Download URL</label>
               <input
                 type="url"
                 value={downloadUrl}
                 onChange={(e) => setDownloadUrl(e.target.value)}
                 placeholder="https://releases.example.com/bangin-pos-1.0.1.msi"
-                className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+                className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink placeholder:text-muted focus:border-link focus:outline-none"
                 required
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">SHA-256 Checksum</label>
+            <label className="mb-1 block font-semibold text-copy">SHA-256 Checksum</label>
             <input
               type="text"
               value={sha256}
               onChange={(e) => setSha256(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Signature</label>
+            <label className="mb-1 block font-semibold text-copy">Signature</label>
             <input
               type="text"
               value={signature}
               onChange={(e) => setSignature(e.target.value)}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 font-mono text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 font-mono text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-[#B8C4D9]">Release Notes</label>
+            <label className="mb-1 block font-semibold text-copy">Release Notes</label>
             <textarea
               value={releaseNotes}
               onChange={(e) => setReleaseNotes(e.target.value)}
               rows={2}
-              className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+              className="w-full rounded-lg border border-edge bg-field px-3 py-2 text-ink focus:border-link focus:outline-none"
               required
             />
           </div>
           <div className="flex items-center justify-between pt-2">
-            <label className="flex items-center gap-2 font-medium text-[#B8C4D9]">
+            <label className="flex items-center gap-2 font-medium text-copy">
               <input
                 type="checkbox"
                 checked={isMandatory}
@@ -491,14 +491,14 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setPublishOpen(false)}
-                className="rounded-lg border border-[#46536A] bg-[#252F43] px-3.5 py-2 font-semibold text-[#F2F5FC] hover:bg-[#293750]"
+                className="rounded-lg border border-edge bg-raised px-3.5 py-2 font-semibold text-ink hover:bg-field"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={publishingUpdate}
-                className="rounded-lg bg-[#E7BB58] px-4 py-2 font-semibold text-[#0B1220] hover:bg-[#ECC66E]"
+                className="rounded-lg bg-action px-4 py-2 font-semibold text-white hover:bg-action-hover"
               >
                 {publishingUpdate ? 'Publishing...' : 'Publish Release'}
               </button>

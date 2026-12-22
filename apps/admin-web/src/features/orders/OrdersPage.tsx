@@ -105,7 +105,7 @@ export function OrdersPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#46536A] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:bg-[#293750]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-field"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -113,22 +113,22 @@ export function OrdersPage() {
         }
       />
 
-      <div className="mb-6 grid gap-3 rounded-xl border border-[#344158] bg-[#1A2539] p-4 sm:grid-cols-3">
+      <div className="mb-6 grid gap-3 rounded-xl border border-line bg-panel p-4 sm:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8295C1]" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Order # or notes..."
-            className="w-full rounded-lg border border-[#46536A] bg-[#293750] py-2 pr-3 pl-9 text-xs text-[#F2F5FC] placeholder:text-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
+            className="w-full rounded-lg border border-edge bg-field py-2 pr-3 pl-9 text-xs text-ink placeholder:text-muted focus:border-link focus:outline-none"
           />
         </div>
         <select
           value={orderTypeFilter}
           onChange={(e) => setOrderTypeFilter(e.target.value)}
           aria-label="Filter by order type"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         >
           <option value="">All order types</option>
           <option value="DINE_IN">Dine-in</option>
@@ -140,7 +140,7 @@ export function OrdersPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by order status"
-          className="rounded-lg border border-[#46536A] bg-[#293750] px-3 py-2 text-xs text-[#F2F5FC] focus:border-[#E7BB58] focus:outline-none"
+          className="rounded-lg border border-edge bg-field px-3 py-2 text-xs text-ink focus:border-link focus:outline-none"
         >
           <option value="">All statuses</option>
           <option value="WAITING">Waiting</option>
@@ -164,10 +164,10 @@ export function OrdersPage() {
           description="Orders placed at enrolled POS terminals will appear here once synced."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#344158] bg-[#1A2539]">
+        <div className="overflow-hidden rounded-xl border border-line bg-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#344158] bg-[#202B40] text-xs font-semibold text-[#B8C4D9]">
+              <thead className="border-b border-line bg-surface text-xs font-semibold text-copy">
                 <tr>
                   <th className="px-4 py-3">Order #</th>
                   <th className="px-4 py-3">Type</th>
@@ -177,18 +177,18 @@ export function OrdersPage() {
                   <th className="px-4 py-3">Created At</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#344158] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {filtered.map((ord) => (
-                  <tr key={ord.id} className="transition-colors hover:bg-[#202B40]">
-                    <td className="px-4 py-3 font-mono font-semibold text-[#F2F5FC]">
+                  <tr key={ord.id} className="transition-colors hover:bg-surface">
+                    <td className="px-4 py-3 font-mono font-semibold text-ink">
                       {ord.orderNumber}
                       {ord.notes && (
-                        <div className="mt-0.5 font-sans text-[11px] font-normal text-[#8295C1]">
+                        <div className="mt-0.5 font-sans text-[11px] font-normal text-muted">
                           {ord.notes}
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#B8C4D9]">
+                    <td className="px-4 py-3 font-medium text-copy">
                       {formatOrderType(ord.orderType)}
                     </td>
                     <td className="px-4 py-3">
@@ -196,13 +196,13 @@ export function OrdersPage() {
                         {formatStatusLabel(ord.status)}
                       </StatusPill>
                     </td>
-                    <td className="px-4 py-3 text-[#B8C4D9]">
+                    <td className="px-4 py-3 text-copy">
                       {deviceNameMap.get(ord.deviceId) ?? ord.deviceId.slice(0, 8)}
                     </td>
-                    <td className="px-4 py-3 text-[#F2F5FC]">
+                    <td className="px-4 py-3 text-ink">
                       {userNameMap.get(ord.cashierId) ?? ord.cashierId.slice(0, 8)}
                     </td>
-                    <td className="px-4 py-3 text-[#8295C1]">
+                    <td className="px-4 py-3 text-muted">
                       {formatDateTime(ord.createdAt)}
                     </td>
                   </tr>

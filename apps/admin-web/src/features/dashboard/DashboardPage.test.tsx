@@ -2,8 +2,19 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
+import { offsetDay, reportBounds, reportRange } from '../../lib/reporting';
 
 describe('DashboardPage', () => {
+  it('keeps IST date bounds and validates report links before querying', () => {
+    expect(offsetDay('2026-01-01', -1)).toBe('2025-12-31');
+    expect(reportBounds({ from: '2026-12-13', to: '2026-12-14' })).toEqual({
+      from: '2026-12-13T00:00:00.000+05:30',
+      to: '2026-12-14T23:59:59.999+05:30',
+    });
+    expect(reportRange(new URLSearchParams('from=2026-12-14&to=2026-12-13'), '2026-12-22')).toEqual({
+      from: '2026-12-01', to: '2026-12-22',
+    });
+  });
   it('renders live API KPIs, estimated profit badge, and device sync freshness warnings', async () => {
     const staleDate = new Date(Date.now() - 45 * 60000).toISOString();
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(

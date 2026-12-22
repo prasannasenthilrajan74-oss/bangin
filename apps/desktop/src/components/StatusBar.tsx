@@ -24,7 +24,7 @@ export function StatusBar({
   const menuVersion = syncStatus?.localMenuVersion ?? localMenuVersion;
 
   return (
-    <footer className="flex h-10 shrink-0 items-center justify-between border-t border-[#344158] bg-[#0B1220] px-4 text-xs text-[#B8C4D9]">
+    <footer className="flex h-10 shrink-0 items-center justify-between border-t border-[#464239] bg-[#211F1A] px-4 text-xs text-[#E9E3D8]">
       <div className="flex items-center gap-3 overflow-hidden">
         <div className="flex items-center gap-2 whitespace-nowrap">
           <span className="font-bold text-[#F2F5FC]">{session.fullName}</span>

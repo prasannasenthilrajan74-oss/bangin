@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity,
+  CornerDownLeft, Moon, PanelLeft, Search, Store, Sun,
   AlertTriangle,
   BadgeIndianRupee,
   ClipboardList,
@@ -20,13 +20,15 @@ import {
   UserCheck,
   Users,
   Wallet,
-  WifiOff,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 
+import { DialogSurface } from './Modal';
+
 interface NavItem {
+  keywords?: string;
   to: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -44,14 +46,14 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Operations',
     items: [
       { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-      { to: '/sales', label: 'Sales & Invoices', icon: CreditCard },
+      { to: '/sales', label: 'Sales & Invoices', icon: CreditCard, keywords: 'refund closing payments' },
       { to: '/orders', label: 'Orders', icon: ShoppingBag },
     ],
   },
   {
     label: 'Catalog & Pricing',
     items: [
-      { to: '/products', label: 'Products', icon: Package },
+      { to: '/products', label: 'Products', icon: Package, keywords: 'menu add-ons combos' },
       { to: '/categories', label: 'Categories', icon: FolderTree },
       { to: '/pricing', label: 'Pricing & Sync', icon: BadgeIndianRupee },
     ],
@@ -72,261 +74,263 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/devices', label: 'POS Devices', icon: MonitorSmartphone },
       { to: '/sync', label: 'Synchronization', icon: RefreshCw },
-      { to: '/settings', label: 'Settings', icon: Settings },
+      { to: '/settings', label: 'Settings', icon: Settings, keywords: 'shop profile receipt branch' },
     ],
   },
 ];
 
 interface LiveStatus {
-  apiOnline: boolean;
+  apiOnline: boolean | null;
+  syncAvailable: boolean;
   unresolvedFailures: number;
   staleDevices: number;
   pendingUploads: number;
   branchLabel: string;
 }
 
+/** Read optional display preferences without making storage a sign-in requirement. */
+function readPreference(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Keep display preferences usable for this session when persistence is unavailable. */
+function usePreference(key: string): [boolean, () => void] {
+  const [value, setValue] = useState(() => readPreference(key));
+  /** Persist only explicit changes so a failed read cannot overwrite a preference. */
+  function toggle(): void {
+    setValue(!value);
+    try {
+      localStorage.setItem(key, String(!value));
+    } catch {
+      console.warn('Display preference is only available for this session.');
+    }
+  }
+  return [value, toggle];
+}
+
+/** Keep status requests sequential and pause them when the tab is in the background. */
+function useStoreStatus() {
+  const [loyalty, setLoyalty] = useState(false);
+  const [status, setStatus] = useState<LiveStatus>({
+    apiOnline: null, syncAvailable: false, unresolvedFailures: 0,
+    staleDevices: 0, pendingUploads: 0, branchLabel: 'Store',
+  });
+  useEffect(() => {
+    let active = true;
+    let pending = false;
+    /** A health check alone cannot establish the freshness of the terminal queue. */
+    async function poll(): Promise<void> {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        await api.health();
+        if (!active) return;
+        const [sync, branch, customer] = await Promise.allSettled([
+          api.sync.overview(), api.settings.getBranch(), api.customers.status(),
+        ]);
+        if (!active) return;
+        if (customer.status === 'fulfilled') setLoyalty(customer.value.loyaltyModuleEnabled);
+        const data = sync.status === 'fulfilled' ? sync.value : null;
+        const devices = data?.devices.filter(d => d.status === 'ACTIVE') ?? [];
+        const cutoff = Date.now() - 15 * 60_000;
+        setStatus(prev => ({
+          apiOnline: true,
+          syncAvailable: !!data,
+          branchLabel: branch.status === 'fulfilled' ? branch.value.name : prev.branchLabel,
+          unresolvedFailures: data?.unresolvedFailuresCount ?? data?.failures.filter(f => !f.resolvedAt).length ?? 0,
+          staleDevices: devices.filter(d => !d.lastSyncAt || Date.parse(d.lastSyncAt) < cutoff).length,
+          pendingUploads: devices.reduce((sum, d) => sum + d.pendingUploadCount, 0),
+        }));
+      } catch {
+        if (active) setStatus(prev => ({ ...prev, apiOnline: false }));
+      } finally {
+        pending = false;
+      }
+    }
+    void poll();
+    const timer = window.setInterval(poll, 30_000);
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, []);
+  return { status, loyalty };
+}
+
+/** Show real connectivity separately from unresolved upload problems. */
+function Connection({ status }: { status: LiveStatus }) {
+  const { apiOnline, syncAvailable, unresolvedFailures, staleDevices, pendingUploads } = status;
+  if (apiOnline === null) return <span className="connection text-muted">Connecting…</span>;
+  const issue = !apiOnline ? 'Server offline'
+    : !syncAvailable ? 'Sync unavailable'
+    : unresolvedFailures ? `${unresolvedFailures} sync errors`
+    : staleDevices ? `${staleDevices} POS offline`
+    : pendingUploads ? `${pendingUploads} pending` : '';
+  return (
+    <Link to={staleDevices && !unresolvedFailures ? '/devices' : '/sync'}
+      className={`connection ${issue ? 'text-link' : 'text-good'}`} title={issue || 'View sync status'}>
+      {issue ? <AlertTriangle size={15} /> : <span className="connection-dot" />}
+      <span>{issue || 'Online'}</span>
+    </Link>
+  );
+}
+
+/** Search only the sections visible to this account, with full keyboard navigation. */
+function SectionSearch({ items, close }: { items: NavItem[]; close: () => void }) {
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const navigate = useNavigate();
+  const matches = items.filter(item =>
+    (item.label + ' ' + item.to + ' ' + (item.keywords ?? '')).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  /** Update the focused option and keep it visible in a long result list. */
+  function move(delta: number): void {
+    if (!matches.length) return;
+    const index = (active + delta + matches.length) % matches.length;
+    setActive(index);
+    document.getElementById('page-' + index)?.scrollIntoView?.({ block: 'nearest' });
+  }
+  /** Close the dialog before routing so focus can return to the page. */
+  function choose(item: NavItem): void {
+    close();
+    navigate(item.to);
+  }
+  return (
+    <DialogSurface open onClose={close} title="Find a page" className="center-dialog page-search max-w-lg">
+      <div className="flex items-center gap-3 border-b border-line p-4">
+        <Search size={20} className="text-muted" />
+        <input data-initial-focus role="combobox" aria-label="Find a page" aria-controls="page-options"
+          aria-expanded="true" aria-autocomplete="list" aria-activedescendant={matches.length ? 'page-' + active : undefined}
+          className="min-w-0 flex-1" placeholder="Search pages…" value={query}
+          onChange={event => { setQuery(event.target.value); setActive(0); }}
+          onKeyDown={event => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              move(event.key === 'ArrowDown' ? 1 : -1);
+            }
+            if (event.key === 'Enter' && matches[active]) choose(matches[active]);
+          }}
+        />
+        <button className="icon-button" aria-label="Close search" onClick={close}><X size={18} /></button>
+      </div>
+      <div role="listbox" id="page-options" aria-label="Pages" className="max-h-[48dvh] overflow-y-auto p-2">
+        {matches.map(({ label, icon: Icon, to }, index) => (
+          <button type="button" key={to} role="option" aria-selected={index === active} tabIndex={-1}
+            id={'page-' + index} className="nav-link w-full" onClick={() => choose(matches[index])}>
+            <Icon className="size-4" /> {label}
+            {active === index && <CornerDownLeft className="ml-auto size-4" />}
+          </button>
+        ))}
+      </div>
+      {!matches.length && <p role="status" className="px-4 pb-6 text-sm text-muted">No matching pages. Try “sales” or “menu”.</p>}
+    </DialogSurface>
+  );
+}
+
+/** Give every protected route a consistent shell, including a compact desktop rail. */
 export function AdminLayout() {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [loyaltyEnabled, setLoyaltyEnabled] = useState(false);
-  const [liveStatus, setLiveStatus] = useState<LiveStatus>({
-    apiOnline: true,
-    unresolvedFailures: 0,
-    staleDevices: 0,
-    pendingUploads: 0,
-    branchLabel: "Bangin' · Main Shop",
-  });
-
-  const pollStatus = useCallback(async () => {
-    try {
-      await api.health();
-      const [syncRes, branchRes, custStatus] = await Promise.all([
-        api.sync.overview().catch(() => null),
-        api.settings.getBranch().catch(() => null),
-        api.customers.status().catch(() => null),
-      ]);
-
-      if (custStatus) {
-        setLoyaltyEnabled(Boolean(custStatus.loyaltyModuleEnabled));
+  const [search, setSearch] = useState(false);
+  const [dark, toggleDark] = usePreference('bangin.web.dark');
+  const [compact, toggleCompact] = usePreference('bangin.web.compact');
+  const { status, loyalty } = useStoreStatus();
+  const groups = NAV_GROUPS.map(group => ({
+    ...group, items: group.items.filter(item => !item.optionalLoyalty || loyalty),
+  }));
+  const pages = groups.flatMap(group => group.items);
+  const name = user?.fullName?.trim() || user?.username || 'Administrator';
+  const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+  const alerts = status.unresolvedFailures || status.pendingUploads;
+  const { pathname } = useLocation();
+  const section = pages.find(item => item.to === pathname)?.label;
+  useEffect(() => {
+    document.title = `${section ?? 'Store'} · Bangin’ Admin`;
+    document.documentElement.scrollTop = 0;
+    return () => { document.title = 'Bangin’ Admin Portal'; };
+  }, [section]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [dark]);
+  useEffect(() => {
+    /** Avoid opening page search over a form that still has unsaved edits. */
+    function shortcut(event: KeyboardEvent): void {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!document.querySelector('dialog[open]')) setSearch(true);
       }
-
-      const unresolved =
-        syncRes?.unresolvedFailuresCount ??
-        (syncRes?.failures.filter((f) => !f.resolvedAt).length ?? 0);
-      const now = Date.now();
-      const stale =
-        syncRes?.devices.filter((d) => {
-          if (d.status !== 'ACTIVE') return false;
-          if (!d.lastSyncAt) return true;
-          return now - new Date(d.lastSyncAt).getTime() > 15 * 60 * 1000;
-        }).length ?? 0;
-      const pending =
-        syncRes?.devices.reduce((s, d) => s + (d.pendingUploadCount || 0), 0) ?? 0;
-
-      setLiveStatus({
-        apiOnline: true,
-        unresolvedFailures: unresolved,
-        staleDevices: stale,
-        pendingUploads: pending,
-        branchLabel: branchRes ? `${branchRes.brandName} · ${branchRes.name}` : "Bangin' · Main Shop",
-      });
-    } catch {
-      setLiveStatus((prev) => ({ ...prev, apiOnline: false }));
     }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
   }, []);
 
-  useEffect(() => {
-    void pollStatus();
-    const timer = window.setInterval(() => void pollStatus(), 30000);
-    return () => window.clearInterval(timer);
-  }, [pollStatus]);
-
-  const navContent = (
-    <div className="flex h-full flex-col bg-[#0B1220]">
-      <div className="flex h-14 items-center justify-between border-b border-[#344158] px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#cc3811] text-base font-black italic text-[#fff3d6] shadow-xs">
-            B&apos;
-          </div>
-          <div>
-            <div className="text-sm font-bold tracking-tight text-[#F2F5FC]">Bangin&apos; Admin</div>
-            <div className="text-[11px] font-medium text-[#8295C1]">Store Management</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(false)}
-          className="rounded-md p-1 text-[#8295C1] hover:bg-[#202B40] hover:text-[#F2F5FC] lg:hidden"
-          aria-label="Close navigation menu"
-        >
-          <X className="h-4 w-4" />
-        </button>
+  const sidebar = (
+    <div className="side-content">
+      <div className="brand-row">
+        <span className="brand-icon" aria-hidden="true" />
+        <span className="brand-text">Bangin’</span>
+        <button className="icon-button ml-auto lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation menu"><X size={18} /></button>
       </div>
-
-      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="Admin Navigation">
-        {NAV_GROUPS.map((group) => {
-          const visibleItems = group.items.filter(
-            (item) => !item.optionalLoyalty || loyaltyEnabled,
-          );
-          if (visibleItems.length === 0) return null;
-          return (
-            <div key={group.label}>
-              <div className="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-[#a7b6cf]">
-                {group.label}
-              </div>
-              <ul className="space-y-0.5">
-                {visibleItems.map((item) => {
-                  const Icon = item.icon;
-                  const showSyncAlert =
-                    item.to === '/sync' &&
-                    (liveStatus.unresolvedFailures > 0 || liveStatus.pendingUploads > 0);
-                  return (
-                    <li key={item.to}>
-                      <NavLink
-                        to={item.to}
-                        end={item.end}
-                        onClick={() => setSidebarOpen(false)}
-                        className={({ isActive }) =>
-                          `flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-sm font-medium transition-colors ${
-                            isActive
-                              ? 'border-[#ff9966]/25 bg-[#fa5027]/15 text-[#ffbc91]'
-                              : 'border-transparent text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
-                          }`
-                        }
-                      >
-                        {({ isActive }) => (
-                          <>
-                            <span className="flex min-w-0 items-center gap-2.5">
-                              <Icon
-                                className={`h-4 w-4 shrink-0 ${
-                                  isActive ? 'text-[#ff9966]' : 'text-[#8295C1]'
-                                }`}
-                              />
-                              <span className="truncate">{item.label}</span>
-                            </span>
-                            {showSyncAlert && (
-                              <span
-                                className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                                  liveStatus.unresolvedFailures > 0
-                                    ? 'border-rose-500/30 bg-rose-500/15 text-rose-300'
-                                    : 'border-[#E7BB58]/35 bg-[#E7BB58]/15 text-[#E7BB58]'
-                                }`}
-                              >
-                                {liveStatus.unresolvedFailures > 0
-                                  ? liveStatus.unresolvedFailures
-                                  : liveStatus.pendingUploads}
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </NavLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
+      <nav aria-label="Admin Navigation">
+        {groups.map(group => (
+          <div key={group.label} className="nav-group">
+            <div className="nav-title">{group.label}</div>
+            {group.items.map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} onClick={() => setSidebarOpen(false)} className="nav-link" title={label} aria-label={label}>
+                <Icon className="size-[18px] shrink-0" />
+                <span className="nav-caption">{label}</span>
+                {to === '/sync' && alerts > 0 && <span className="nav-count">{alerts}</span>}
+              </NavLink>
+            ))}
+          </div>
+        ))}
       </nav>
-
-      <div className="border-t border-[#344158] bg-[#0B1220] p-3">
-        <div className="mb-2 flex items-center gap-2 px-1">
-          {liveStatus.apiOnline ? (
-            <>
-              <Activity className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="text-xs font-medium text-[#B8C4D9]">Server Online</span>
-            </>
-          ) : (
-            <>
-              <WifiOff className="h-3.5 w-3.5 text-rose-400" />
-              <span className="text-xs font-medium text-rose-300">Server Unreachable</span>
-            </>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#344158] bg-[#252F43] px-3 py-1.5 text-xs font-semibold text-[#F2F5FC] transition-colors hover:border-[#46536A] hover:bg-[#293750]"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign Out
-        </button>
+      <div className="account-row">
+        <div className="avatar" aria-hidden="true">{initials}</div>
+        <div className="identity"><strong>{name}</strong><span>{user?.username ? '@' + user.username : 'Store admin'}</span></div>
+        <button className="icon-button" title="Sign out" aria-label="Sign out" onClick={() => void logout()}><LogOut size={17} /></button>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-[#111827] text-[#F2F5FC]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-[#344158] bg-[#0B1220] lg:block">
-        <div className="sticky top-0 h-screen">{navContent}</div>
-      </aside>
-
-      {/* Mobile Sidebar */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-[#0B1220]/75 backdrop-blur-[1px]"
-            onClick={() => setSidebarOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="relative z-50 w-64 border-r border-[#344158] bg-[#0B1220]">
-            {navContent}
-          </aside>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#344158] bg-[#0B1220]/95 px-4 backdrop-blur-xs sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="rounded-lg border border-[#344158] bg-[#252F43] p-1.5 text-[#B8C4D9] hover:border-[#46536A] hover:text-[#F2F5FC] lg:hidden"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <span className="text-sm font-semibold text-[#F2F5FC]">{liveStatus.branchLabel}</span>
-            {liveStatus.unresolvedFailures > 0 && (
-              <Link
-                to="/sync"
-                className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/25"
-              >
-                <AlertTriangle className="h-3 w-3" />
-                {liveStatus.unresolvedFailures} sync failure(s)
-              </Link>
-            )}
-            {liveStatus.unresolvedFailures === 0 && liveStatus.staleDevices > 0 && (
-              <Link
-                to="/devices"
-                className="inline-flex items-center gap-1 rounded-full border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#E7BB58] hover:bg-[#E7BB58]/25"
-              >
-                <RefreshCw className="h-3 w-3" />
-                {liveStatus.staleDevices} POS offline
-              </Link>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <div className="text-xs font-semibold text-[#F2F5FC]">
-                {user?.fullName ?? 'Administrator'}
-              </div>
-              <div className="text-[11px] text-[#8295C1]">
-                @{user?.username} · {user?.role}
-              </div>
-            </div>
-            <span className="inline-flex items-center rounded-md border border-[#E7BB58]/40 bg-[#E7BB58]/15 px-2 py-0.5 text-[11px] font-semibold text-[#E7BB58]">
-              ADMIN
-            </span>
-          </div>
+    <div className="workspace" data-compact={compact}>
+      <a href="#workspace-main" className="skip-nav">Skip to content</a>
+      <aside className="rail">{sidebar}</aside>
+      <DialogSurface open={sidebarOpen} onClose={() => setSidebarOpen(false)} title="Site navigation" className="nav-dialog">
+        {sidebar}
+      </DialogSurface>
+      {search && <SectionSearch items={pages} close={() => setSearch(false)} />}
+      <div className="min-w-0">
+        <header className="store-bar">
+          <button type="button" className="icon-button lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open navigation menu">
+            <Menu size={19} />
+          </button>
+          <button type="button" className="icon-button hidden lg:inline-flex" aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleCompact}>
+            <PanelLeft size={18} />
+          </button>
+          <span className="bar-separator" />
+          <Link className="branch-link" to="/settings" title="Store settings">
+            <Store size={18} /><span>{status.branchLabel}</span>
+          </Link>
+          <div className="flex-1" />
+          <button type="button" className="search-trigger" aria-label="Find a page" aria-keyshortcuts="Control+k Meta+k" onClick={() => setSearch(true)}>
+            <Search size={17} /><span>Find a page</span><kbd>Ctrl K</kbd>
+          </button>
+          <Connection status={status} />
+          <button className="icon-button" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={toggleDark}>
+            {dark ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
         </header>
-
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
-          <Outlet />
-        </main>
+        <main id="workspace-main" tabIndex={-1}><Outlet /></main>
       </div>
     </div>
   );

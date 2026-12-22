@@ -50,7 +50,7 @@ describe('Sync staleness and price acknowledgement badges', () => {
     ).toBe('OFFLINE_STALE');
   });
 
-  it('renders Synced (emerald), Pending Shop Sync (gold), and Offline/Stale (rose) badges', () => {
+  it('renders Synced (emerald), Pending Shop Sync (tinted), and Offline/Stale (rose) badges', () => {
     const { rerender } = render(<SyncStatusBadge state="SYNCED" />);
     const syncedBadge = screen.getByTestId('sync-status-badge');
     expect(syncedBadge.textContent).toContain('Synced');
@@ -59,7 +59,7 @@ describe('Sync staleness and price acknowledgement badges', () => {
     rerender(<SyncStatusBadge state="PENDING_SHOP_SYNC" />);
     const pendingBadge = screen.getByTestId('sync-status-badge');
     expect(pendingBadge.textContent).toContain('Pending Shop Sync');
-    expect(pendingBadge.className).toContain('#E7BB58');
+    expect(pendingBadge.className).toContain('bg-tint');
 
     rerender(<SyncStatusBadge state="OFFLINE_STALE" />);
     const staleBadge = screen.getByTestId('sync-status-badge');
@@ -74,13 +74,13 @@ describe('Sync staleness and price acknowledgement badges', () => {
 
     rerender(<PriceAckBadge summary="PENDING_SHOP_SYNC" />);
     expect(screen.getByTestId('price-ack-badge').textContent).toContain('Pending sync');
-    expect(screen.getByTestId('price-ack-badge').className).toContain('#E7BB58');
+    expect(screen.getByTestId('price-ack-badge').className).toContain('bg-tint');
 
     rerender(<PriceAckBadge summary="SCHEDULED" />);
     expect(screen.getByTestId('price-ack-badge').textContent).toContain('Scheduled');
   });
 
-  it('maps updated billing statuses to dark-surface semantic tones', () => {
+  it('maps updated billing statuses to semantic tones', () => {
     expect(invoiceStatusTone('COMPLETED')).toBe('emerald');
     expect(invoiceStatusTone('PAID')).toBe('emerald');
     expect(invoiceStatusTone('WAITING')).toBe('amber');

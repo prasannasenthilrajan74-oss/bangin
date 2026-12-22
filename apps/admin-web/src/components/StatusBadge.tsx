@@ -35,7 +35,7 @@ export function SyncStatusBadge({
     return (
       <span
         data-testid="sync-status-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300"
+        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-good"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
         {label ?? 'Synced'}
@@ -46,9 +46,9 @@ export function SyncStatusBadge({
     return (
       <span
         data-testid="sync-status-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-2.5 py-0.5 text-xs font-medium text-[#E7BB58]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-link/35 bg-tint px-2.5 py-0.5 text-xs font-medium text-link"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#E7BB58]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-action" />
         {label ?? 'Pending Shop Sync'}
       </span>
     );
@@ -56,7 +56,7 @@ export function SyncStatusBadge({
   return (
     <span
       data-testid="sync-status-badge"
-      className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-300"
+      className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-danger"
     >
       <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
       {label ?? 'Offline/Stale'}
@@ -69,7 +69,7 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
     return (
       <span
         data-testid="price-ack-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300"
+        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-good"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
         Synced to all
@@ -80,9 +80,9 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
     return (
       <span
         data-testid="price-ack-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#E7BB58]/35 bg-[#E7BB58]/15 px-2.5 py-0.5 text-xs font-medium text-[#E7BB58]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-link/35 bg-tint px-2.5 py-0.5 text-xs font-medium text-link"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#E7BB58]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-action" />
         Pending sync
       </span>
     );
@@ -91,9 +91,9 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
     return (
       <span
         data-testid="price-ack-badge"
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#46536A] bg-[#243E8C]/35 px-2.5 py-0.5 text-xs font-medium text-[#B8C4D9]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-edge bg-surface px-2.5 py-0.5 text-xs font-medium text-copy"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#8295C1]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-muted" />
         Scheduled
       </span>
     );
@@ -101,9 +101,9 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
   return (
     <span
       data-testid="price-ack-badge"
-      className="inline-flex items-center gap-1.5 rounded-full border border-[#344158] bg-[#202B40] px-2.5 py-0.5 text-xs font-medium text-[#B8C4D9]"
+      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-copy"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-[#8295C1]" />
+      <span className="h-1.5 w-1.5 rounded-full bg-muted" />
       No active terminal
     </span>
   );
@@ -112,12 +112,12 @@ export function PriceAckBadge({ summary }: { summary: PriceSyncSummary }) {
 type PillTone = 'emerald' | 'amber' | 'rose' | 'slate' | 'sky' | 'gold';
 
 const TONE_CLASSES: Record<PillTone, string> = {
-  emerald: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300',
-  amber: 'border-[#E7BB58]/35 bg-[#E7BB58]/15 text-[#E7BB58]',
-  rose: 'border-rose-500/30 bg-rose-500/15 text-rose-300',
-  slate: 'border-[#344158] bg-[#202B40] text-[#B8C4D9]',
-  sky: 'border-[#46536A] bg-[#243E8C]/35 text-[#B8C4D9]',
-  gold: 'border-[#E7BB58]/40 bg-[#E7BB58]/15 text-[#E7BB58]',
+  emerald: 'border-emerald-500/30 bg-emerald-500/15 text-good',
+  amber: 'border-link/35 bg-tint text-link',
+  rose: 'border-rose-500/30 bg-rose-500/15 text-danger',
+  slate: 'border-line bg-surface text-copy',
+  sky: 'border-edge bg-surface text-copy',
+  gold: 'border-link/40 bg-tint text-link',
 };
 
 export function StatusPill({

@@ -374,11 +374,11 @@ export function App() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#111827] text-[#F2F5FC]">
+    <div className="pos-shell flex h-screen flex-col overflow-hidden bg-[#171613] text-[#FFF3DD]">
       {/* Top Navigation Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#344158] bg-[#0B1220] px-4">
+      <header className="pos-topbar flex h-[60px] shrink-0 items-center justify-between border-b border-[#464239] bg-[#211F1A] px-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#cc3811] text-base font-black italic text-[#fff3d6]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E4481B] text-base font-black italic text-[#FFF3DD]">
             B&apos;
           </div>
           <div className="hidden sm:block">
@@ -404,10 +404,10 @@ export function App() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`pos-nav-button flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   active
-                    ? 'bg-[#fa5027]/15 text-[#ffbc91] ring-1 ring-inset ring-[#ff9966]/25'
-                    : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
+                    ? 'bg-[#E4481B] text-white shadow-sm'
+                    : 'text-[#C9C2B6] hover:bg-[#343028] hover:text-[#FFF3DD]'
                 }`}
               >
                 <Icon className={`h-4 w-4 ${active ? 'text-[#ff9966]' : ''}`} />
@@ -429,7 +429,7 @@ export function App() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#344158] bg-[#252F43] px-3 py-1.5 text-xs font-bold text-[#B8C4D9] transition hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
+                  <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </header>

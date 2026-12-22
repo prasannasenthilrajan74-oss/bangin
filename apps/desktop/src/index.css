@@ -2,6 +2,16 @@
 @import "../../ui/access.css";
 
 @theme {
+  --color-pos-canvas: #171613;
+  --color-pos-panel: #211f1a;
+  --color-pos-surface: #2b2822;
+  --color-pos-raised: #343028;
+  --color-pos-line: #464239;
+  --color-pos-copy: #e9e3d8;
+  --color-pos-muted: #aaa397;
+  --color-pos-orange: #e4481b;
+  --color-pos-warm: #ff9566;
+  --color-pos-cream: #fff3dd;
   --color-midnight: #111827;
   --color-dark-band: #0B1220;
   --color-panel: #1A2539;
@@ -18,6 +28,23 @@
   --color-cobalt-hover: #2E4FA8;
   --color-warm-gold: #E7BB58;
   --color-warm-gold-hover: #F0C96E;
+}
+
+@layer base {
+  #root { color-scheme: dark; background: var(--color-pos-canvas); color: var(--color-pos-cream); }
+  #root :where(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-pos-warm);
+    outline-offset: 2px;
+  }
+  #root :where(button:enabled) { cursor: pointer; }
+  #root :where(nav, main, aside) { scrollbar-color: var(--color-pos-line) transparent; }
+  @media (prefers-reduced-motion: reduce) {
+    #root *, #root *::before, #root *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
 }
 
 @layer base {

@@ -1,53 +1,74 @@
 @import "tailwindcss";
 @import "../../ui/access.css";
+@import "./workspace.css";
 
-@theme {
-  --color-midnight: #111827;
-  --color-dark-band: #0b1220;
-  --color-panel: #1a2539;
-  --color-surface: #202b40;
-  --color-surface-elevated: #252f43;
-  --color-field: #293750;
-  --color-placeholder: #35425a;
-  --color-border-subtle: #344158;
-  --color-border-strong: #46536a;
-  --color-ice-white: #f2f5fc;
-  --color-blue-mist: #b8c4d9;
-  --color-slate-blue: #8295c1;
-  --color-cobalt: #243e8c;
-  --color-cobalt-hover: #2e4fa8;
-  --color-cobalt-bright: #3b62cc;
-  --color-gold: #e7bb58;
-  --color-gold-hover: #ecc66e;
-
-  --color-brand-primary: #243e8c;
-  --color-brand-primary-hover: #2e4fa8;
-  --color-brand-tint: rgba(36, 62, 140, 0.28);
-
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+@theme static {
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, monospace;
+  --color-canvas: #f7f7f5;
+  --color-panel: #fff;
+  --color-surface: #f6f6f4;
+  --color-raised: #fff;
+  --color-field: #fafaf9;
+  --color-line: #e6e5e1;
+  --color-edge: #d6d6d1;
+  --color-ink: #20211f;
+  --color-copy: #444743;
+  --color-muted: #696c67;
+  --color-action: #cb390f;
+  --color-action-hover: #ad2b08;
+  --color-link: #b93610;
+  --color-tint: #fff0e8;
+  --color-chart: #ed5423;
+  --color-secondary: #168277;
+  --color-good: #087655;
+  --color-danger: #b72142;
+  --color-info: #116a94;
 }
 
 @layer base {
-  html,
-  body {
-    font-family: var(--font-sans);
-    background-color: #111827;
-    color: #f2f5fc;
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] {
     color-scheme: dark;
+    --color-canvas: #141516;
+    --color-panel: #1e2022;
+    --color-surface: #26282a;
+    --color-raised: #2d3033;
+    --color-field: #292c2e;
+    --color-line: #35383b;
+    --color-edge: #494e53;
+    --color-ink: #f7f6f2;
+    --color-copy: #d5d5d2;
+    --color-muted: #a9aeaf;
+    --color-link: #ff996d;
+    --color-tint: #422a21;
+    --color-chart: #ff8454;
+    --color-secondary: #55c6b3;
+    --color-good: #6ed6b2;
+    --color-danger: #ff9aab;
+    --color-info: #84d5ff;
   }
-
-  select option {
-    background-color: #1a2539;
-    color: #f2f5fc;
+  body { background: var(--color-canvas); color: var(--color-ink); }
+  ::selection { background: var(--color-tint); color: var(--color-link); }
+  select option { background: var(--color-panel); color: var(--color-ink); }
+  input { accent-color: var(--color-action); }
+  .workspace :is(button, a, select, input, textarea):focus-visible {
+    outline: 2px solid var(--color-chart);
+    outline-offset: 2px;
   }
-
-  input[type="checkbox"],
-  input[type="radio"] {
-    accent-color: #e7bb58;
+  .workspace :is(nav, main, aside) {
+    scrollbar-color: var(--color-edge) transparent;
   }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  .workspace :where(input:not([type=checkbox],[type=radio]), select, textarea) {
+    min-height: 38px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .workspace :where(button:disabled) { cursor: not-allowed; }
+  .workspace :where(table) { font-variant-numeric: tabular-nums; }
+  .workspace :where(th) { white-space: nowrap; }
+  .workspace :where(tbody tr:hover) { background: var(--color-surface); }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 }
