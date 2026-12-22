@@ -94,11 +94,23 @@ export interface StoredAuthState {
   user: AuthUserDto | null;
 }
 
+/** Retire persistent credentials so shared machines don't retain old logins. */
+function removeLegacyAuth(): void {
+  try {
+    for (const key of Object.values(STORAGE_KEYS)) localStorage.removeItem(key);
+  } catch {
+    console.warn('Persistent storage is inaccessible. Check browser privacy settings.');
+  }
+}
+
+removeLegacyAuth();
+
+/** Restore the current tab's session after a reload. */
 export function loadStoredAuth(): StoredAuthState {
   try {
-    const accessToken = localStorage.getItem(STORAGE_KEYS.accessToken);
-    const refreshToken = localStorage.getItem(STORAGE_KEYS.refreshToken);
-    const rawUser = localStorage.getItem(STORAGE_KEYS.user);
+    const accessToken = sessionStorage.getItem(STORAGE_KEYS.accessToken);
+    const refreshToken = sessionStorage.getItem(STORAGE_KEYS.refreshToken);
+    const rawUser = sessionStorage.getItem(STORAGE_KEYS.user);
     const user = rawUser ? (JSON.parse(rawUser) as AuthUserDto) : null;
     return { accessToken, refreshToken, user };
   } catch {
@@ -106,23 +118,24 @@ export function loadStoredAuth(): StoredAuthState {
   }
 }
 
+/** Keep credentials scoped to this tab and roll back partial writes. */
 export function saveStoredAuth(session: AuthSessionResponse): void {
   try {
-    localStorage.setItem(STORAGE_KEYS.accessToken, session.accessToken);
-    localStorage.setItem(STORAGE_KEYS.refreshToken, session.refreshToken);
-    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(session.user));
+    sessionStorage.setItem(STORAGE_KEYS.accessToken, session.accessToken);
+    sessionStorage.setItem(STORAGE_KEYS.refreshToken, session.refreshToken);
+    sessionStorage.setItem(STORAGE_KEYS.user, JSON.stringify(session.user));
   } catch {
-    // Ignore storage quota errors in restricted environments
+    clearStoredAuth();
+    throw new Error('Enable browser session storage to sign in.');
   }
 }
 
+/** Remove the current tab's credentials on logout or expiration. */
 export function clearStoredAuth(): void {
   try {
-    localStorage.removeItem(STORAGE_KEYS.accessToken);
-    localStorage.removeItem(STORAGE_KEYS.refreshToken);
-    localStorage.removeItem(STORAGE_KEYS.user);
+    for (const key of Object.values(STORAGE_KEYS)) sessionStorage.removeItem(key);
   } catch {
-    // Ignore storage errors
+    console.warn('Could not clear session storage. Close this tab to finish signing out.');
   }
 }
 
@@ -176,6 +189,9 @@ async function refreshAccessToken(): Promise<AuthSessionResponse> {
         code: 'ADMIN_REQUIRED',
         message: 'Administrator privileges are required for the Admin Portal.',
       });
+    }
+    if (loadStoredAuth().refreshToken !== refreshToken) {
+      throw new Error('The session changed during refresh.');
     }
     saveStoredAuth(data);
     return data;

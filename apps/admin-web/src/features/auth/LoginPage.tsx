@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,9 +11,40 @@ import {
   Store,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { api, ApiError } from '../../lib/api';
+import { api, ApiError, getApiBaseUrl } from '../../lib/api';
 
 type Mode = 'LOGIN' | 'OTP_REQUEST' | 'OTP_CONFIRM';
+
+/** Show API outages separately from password errors and recover automatically. */
+function ConnectionStatus() {
+  const [online, setOnline] = useState<boolean | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    /** Keep the indicator current even when the API starts after the browser. */
+    async function check(): Promise<void> {
+      try {
+        const response = await fetch(`${getApiBaseUrl()}/health`, {
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+        });
+        const healthy = response.ok && (await response.json()).status === 'ok';
+        if (!controller.signal.aborted) setOnline(healthy);
+      } catch {
+        if (!controller.signal.aborted) setOnline(false);
+      }
+    }
+    const initial = window.setTimeout(check, 350);
+    const timer = window.setInterval(check, 30000);
+    return () => {
+      controller.abort();
+      window.clearTimeout(initial);
+      window.clearInterval(timer);
+    };
+  }, []);
+  return <span className="portal-health" data-online={String(online)} aria-live="polite">
+    {online === null ? 'Connecting…' : online ? 'Server online' : 'Server unavailable'}
+  </span>;
+}
 
 /** Keep sign-in and recovery in one place so users retain their username. */
 export function LoginPage() {
@@ -21,7 +52,8 @@ export function LoginPage() {
   const { isAuthenticated, isAdmin, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = (location.state as { from?: string } | null)?.from || '/';
+  const from: unknown = location.state?.from;
+  const redirectTo = typeof from === 'string' && /^\/(?![\/\\])/.test(from) ? from : '/';
 
   const [mode, setMode] = useState<Mode>('LOGIN');
   const [username, setUsername] = useState('');
@@ -57,7 +89,9 @@ export function LoginPage() {
       await login(username.trim(), password);
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (err instanceof TypeError) {
+        setError('Could not reach the server. Check your connection and try again.');
+      } else if (err instanceof ApiError) {
         setError(err.message);
       } else if (err instanceof Error) {
         setError(err.message);
@@ -141,18 +175,19 @@ export function LoginPage() {
   }
 
   return (
-    <main className="access">
+    <main className="access admin-access">
+      <ConnectionStatus />
       <div className="access-art" aria-hidden="true">
         <span className="access-brand">Bangin’</span>
       </div>
       <section className="access-panel">
         <div className="access-tag">
           <Store size={18} />
-          <span>Bangin&apos; Central Admin Portal</span>
+          <span>Admin portal</span>
         </div>
         <h1>{mode === 'LOGIN' ? 'Welcome back' : 'Reset password'}</h1>
         <p>
-          {mode === 'LOGIN' ? 'Sign in to manage your store.' : mode === 'OTP_REQUEST'
+          {mode === 'LOGIN' ? 'Sign in to manage orders, sales and your menu.' : mode === 'OTP_REQUEST'
             ? 'Enter your recovery email to receive a six-digit code.'
             : 'Enter the code from your email and choose a new password.'}
         </p>
@@ -220,7 +255,9 @@ export function LoginPage() {
 
             <button
               type="button"
+              disabled={submitting}
               onClick={() => {
+                setPassword('');
                 setError(null);
                 setNotice(null);
                 setResetUsername(username.trim() || 'admin');
@@ -294,6 +331,7 @@ export function LoginPage() {
                   id="otp-code"
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
                   maxLength={6}
                   required
                   value={otpCode}
@@ -309,6 +347,7 @@ export function LoginPage() {
                 <Lock />
                 <input
                   id="new-password"
+                  autoComplete="new-password"
                   type="password"
                   required
                   value={newPassword}
@@ -324,6 +363,7 @@ export function LoginPage() {
                 <Lock />
                 <input
                   id="confirm-password"
+                  autoComplete="new-password"
                   type="password"
                   required
                   value={confirmPassword}
@@ -342,6 +382,9 @@ export function LoginPage() {
               className="secondary"
               onClick={() => {
                 setError(null);
+                setOtpCode('');
+                setNewPassword('');
+                setConfirmPassword('');
                 setMode('OTP_REQUEST');
               }}
             >

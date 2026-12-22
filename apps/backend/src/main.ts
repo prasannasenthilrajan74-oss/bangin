@@ -15,7 +15,8 @@ import { bootstrapCoreData } from './db/bootstrap.js';
 import { DatabaseService } from './db/database.service.js';
 import { runSqlMigrations } from './db/migrations.js';
 
-async function bootstrap() {
+/** Start the API after database setup and keep local development private. */
+async function bootstrap(): Promise<void> {
   const env = getEnv();
 
   if (env.NODE_ENV === 'production') {
@@ -44,7 +45,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // Trust Render / reverse-proxy hop so req.ip and rate limits target the real client IP
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
   app.disable('x-powered-by');
   app.useBodyParser('json', { limit: '2mb' });
 
@@ -98,8 +99,9 @@ async function bootstrap() {
   await runSqlMigrations(dbService.raw);
   await bootstrapCoreData(dbService.db);
 
-  await app.listen(env.PORT, '0.0.0.0');
-  console.log(`Bangin' API listening on http://0.0.0.0:${env.PORT}/${env.API_PREFIX}`);
+  const host = env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
+  await app.listen(env.PORT, host);
+  console.log(`Bangin' API listening on http://${host}:${env.PORT}/${env.API_PREFIX}`);
 }
 
 bootstrap().catch((err) => {
