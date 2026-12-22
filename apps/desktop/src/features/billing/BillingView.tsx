@@ -44,6 +44,7 @@ import {
   type AdminOverrideCredentials,
   type CartPreviewResult,
   type DeviceConfigDto,
+  type InvoiceDetailDto,
   type MenuCatalogDto,
   type OrderDto,
   type PaymentLegInput,
@@ -121,6 +122,7 @@ export function BillingView({
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const [receiptPreview, setReceiptPreview] = useState<{
+    detail: InvoiceDetailDto;
     title: string;
     text58: string;
     text80: string;
@@ -435,6 +437,7 @@ export function BillingView({
       setPaymentModalOpen(false);
       resetCart();
       setReceiptPreview({
+        detail: result.invoice,
         title: `Order ${result.invoice.invoice.invoiceNumber} — ${result.invoice.invoice.status}`,
         text58: result.receiptText58,
         text80: result.receiptText80,
@@ -1083,6 +1086,7 @@ export function BillingView({
         <ReceiptModal
           open={Boolean(receiptPreview)}
           title={receiptPreview.title}
+          detail={receiptPreview.detail}
           receiptText58={receiptPreview.text58}
           receiptText80={receiptPreview.text80}
           billText58={receiptPreview.billText58}

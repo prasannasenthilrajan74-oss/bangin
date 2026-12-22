@@ -1,0 +1,69 @@
+.tax-preview { overflow-x: auto; background: #101622; padding: 16px; }
+.tax-preview .tax-sheet { width: 718px; margin: auto; }
+.tax-sheet {
+  color: black;
+  background: white;
+  font: 13px/1.4 Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  padding: 1px;
+  color-scheme: light;
+}
+.tax-sheet :is(header, .invoice-summary, footer) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid;
+  break-inside: avoid;
+}
+.tax-sheet .seller, .tax-sheet .buyer, .tax-sheet footer > div { padding: 10px; }
+.tax-sheet .seller { white-space: pre-line; min-height: 198px; }
+.tax-sheet .wordmark {
+  color: #b73217;
+  font: italic 1000 42px/1.3 "Arial Black", sans-serif;
+  letter-spacing: -3px;
+  text-align: center;
+  padding: 8px;
+}
+.tax-sheet strong { font-size: 17px; }
+.tax-sheet .invoice-meta, .tax-sheet footer > div + div { border-left: 2px solid; }
+.tax-sheet h2, .tax-sheet th { background: #ddd; font-weight: bold; text-align: center; padding: 8px 3px; }
+.tax-sheet h2 { font-size: 16px; padding: 4px; }
+.tax-sheet .invoice-meta > div, .tax-sheet dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.tax-sheet .invoice-meta > div { border-top: 1px solid; padding: 4px 6px; }
+.tax-sheet .invoice-meta > div > * { text-align: right; max-width: 68%; }
+.tax-sheet .buyer { border-inline: 2px solid; min-height: 88px; }
+.tax-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid; }
+.tax-sheet tr { break-inside: avoid; }
+.tax-sheet th { border: 1px solid; }
+.tax-sheet th:first-child { width: 5%; }
+.tax-sheet th:nth-child(2) { width: 37%; }
+.tax-sheet th:nth-child(3) { width: 11%; }
+.tax-sheet th:nth-child(4) { width: 6%; }
+.tax-sheet th:nth-child(6) { width: 10%; }
+.tax-sheet td { border-inline: 1px solid; padding: 7px 5px; text-align: right; vertical-align: top; }
+.tax-sheet td:nth-child(2) { text-align: left; }
+.tax-sheet td:nth-child(3) { text-align: center; }
+.tax-sheet .invoice-summary { grid-template-columns: 57% 43%; padding: 12px; min-height: 195px; border-block: 0; }
+.tax-sheet .invoice-summary > div { padding-right: 22px; }
+.tax-sheet dl > div { padding: 2px 0; }
+.tax-sheet .grand-total { border-top: 1px solid; font-weight: bold; }
+.tax-sheet footer { grid-template-columns: 65% 35%; }
+.tax-sheet footer > div + div { display: flex; flex-direction: column; justify-content: space-between; min-height: 106px; text-align: center; }
+.tax-sheet p { text-align: center; padding: 5px; font-size: 12px; }
+.tax-print { display: none; }
+
+/* A separate print root lets long tables flow across sheets without modal clipping. */
+@page bangin-invoice { size: A4 portrait; margin: 12mm 10mm; background: white; }
+@media print {
+  body:has(> .tax-print) > :not(.tax-print) { display: none !important; }
+  html:has(.tax-print), body:has(> .tax-print) {
+    height: auto;
+    overflow: visible;
+    background: white;
+    color-scheme: light;
+  }
+  .tax-sheet footer { break-after: avoid; }
+  .tax-print { display: block; page: bangin-invoice; print-color-adjust: exact; }
+  body .tax-print, body .tax-print * { visibility: visible; }
+  .tax-sheet thead { display: table-header-group; }
+}

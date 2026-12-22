@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Check, FileText, Printer, ReceiptText } from 'lucide-react';
 import { Modal } from '../../components/ui';
+import type { InvoiceDetailDto } from '../../lib/ipc';
+import { extractErrorMessage } from '../../lib/format';
+import { TaxInvoice } from './TaxInvoice';
 
 export type ReceiptDocType = 'BILL' | 'INVOICE';
 
+/** Choose a full invoice or a roll receipt without changing the original transaction. */
 export function ReceiptModal({
+  detail,
   open,
   title,
   receiptText58,
@@ -19,6 +24,7 @@ export function ReceiptModal({
   onRequestThermalPrint,
 }: {
   open: boolean;
+  detail?: InvoiceDetailDto | undefined;
   title: string;
   receiptText58: string;
   receiptText80: string;
@@ -37,9 +43,14 @@ export function ReceiptModal({
   const [docType, setDocType] = useState<ReceiptDocType>(defaultDocType);
   const [widthMm, setWidthMm] = useState<58 | 80>(defaultWidthMm === 58 ? 58 : 80);
   const [printing, setPrinting] = useState(false);
+  const [printError, setPrintError] = useState<string | null>(null);
+  const [useA4, setUseA4] = useState<boolean>(true);
+  const showA4 = docType === 'INVOICE' && useA4 && !!detail;
 
   useEffect(() => {
     setDocType(defaultDocType);
+    setUseA4(true);
+    setPrintError(null);
   }, [defaultDocType, open]);
 
   useEffect(() => {
@@ -67,13 +78,17 @@ export function ReceiptModal({
         ? 'Customer Bill'
         : 'Tax Invoice';
 
-  const handlePrint = async () => {
+  /** Send only roll jobs to the thermal callback and surface print failures. */
+  const handlePrint = async (): Promise<void> => {
+    setPrintError(null);
     setPrinting(true);
     try {
-      if (onRequestThermalPrint) {
+      if (!showA4 && onRequestThermalPrint) {
         await onRequestThermalPrint(widthMm, docType);
       }
       window.print();
+    } catch (error) {
+      setPrintError(extractErrorMessage(error));
     } finally {
       setPrinting(false);
     }
@@ -84,8 +99,8 @@ export function ReceiptModal({
       open={open}
       onClose={onClose}
       title={title}
-      subtitle={`${docLabel} · ${widthMm}mm Thermal Preview`}
-      maxWidthClass="max-w-xl"
+      subtitle={showA4 ? 'Tax Invoice · A4' : `${docLabel} · ${widthMm}mm Thermal Preview`}
+      maxWidthClass={showA4 ? 'max-w-4xl' : 'max-w-xl'}
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -106,7 +121,7 @@ export function ReceiptModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDocType('INVOICE')}
+                  onClick={() => { setDocType('INVOICE'); setUseA4(true); }}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                     docType === 'INVOICE'
                       ? 'bg-[#E7BB58] text-[#0B1220]'
@@ -120,28 +135,38 @@ export function ReceiptModal({
             )}
 
             <div className="inline-flex rounded-lg border border-[#344158] bg-[#0B1220] p-1">
-              <button
+              {docType === 'INVOICE' && detail && (
+                <button
+                  type="button"
+                  aria-pressed={showA4}
+                  onClick={() => setUseA4(true)}
+                  className="rounded-md px-3 py-1.5 text-xs font-bold aria-pressed:bg-[#243E8C]"
+                >
+                  A4
+                </button>
+              )}
+              {(hasSeparateFormats || defaultWidthMm === 58) && <button
                 type="button"
-                onClick={() => setWidthMm(58)}
+                onClick={() => { setWidthMm(58); setUseA4(false); }}
                 className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
-                  widthMm === 58
+                  !showA4 && widthMm === 58
                     ? 'bg-[#243E8C] text-[#F2F5FC]'
                     : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
                 }`}
               >
                 58mm Roll
-              </button>
-              <button
+              </button>}
+              {(hasSeparateFormats || defaultWidthMm === 80) && <button
                 type="button"
-                onClick={() => setWidthMm(80)}
+                onClick={() => { setWidthMm(80); setUseA4(false); }}
                 className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
-                  widthMm === 80
+                  !showA4 && widthMm === 80
                     ? 'bg-[#243E8C] text-[#F2F5FC]'
                     : 'text-[#B8C4D9] hover:bg-[#202B40] hover:text-[#F2F5FC]'
                 }`}
               >
                 80mm Roll
-              </button>
+              </button>}
             </div>
           </div>
 
@@ -156,6 +181,8 @@ export function ReceiptModal({
           </button>
         </div>
 
+        {printError && <p role="alert" className="text-sm text-rose-300">{printError}</p>}
+        {showA4 && detail ? <TaxInvoice detail={detail} /> : (
         <div className="flex justify-center rounded-xl border border-[#344158] bg-[#0B1220] p-4">
           {/* Physical thermal paper intentionally kept black-on-white for print fidelity */}
           <pre
@@ -167,6 +194,7 @@ export function ReceiptModal({
             {activeText}
           </pre>
         </div>
+        )}
 
         <button
           type="button"

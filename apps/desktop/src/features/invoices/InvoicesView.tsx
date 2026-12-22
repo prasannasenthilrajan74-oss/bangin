@@ -63,6 +63,7 @@ export function InvoicesView({
 
   // Reprint preview modal
   const [reprintData, setReprintData] = useState<{
+    detail: InvoiceDetailDto | undefined;
     title: string;
     docType: 'BILL' | 'INVOICE';
     widthMm: 58 | 80;
@@ -144,6 +145,7 @@ export function InvoicesView({
     try {
       const res = await ipc.reprintReceipt({ invoiceId, widthMm, docType });
       setReprintData({
+        detail: selectedDetail?.invoice.id === invoiceId ? selectedDetail : undefined,
         title: `${docType === 'BILL' ? 'Customer Bill' : 'Tax Invoice'} — ${invoiceNumber}`,
         docType,
         widthMm,
@@ -249,7 +251,7 @@ export function InvoicesView({
             Invoices &amp; Immutable Snapshots
           </h1>
           <p className="text-xs text-[#8295C1]">
-            Search local invoices, mark orders completed, reprint 58mm/80mm receipts, or process Admin-verified refunds
+            Search invoices, print A4 tax invoices or thermal receipts, complete orders and process refunds
           </p>
         </div>
 
@@ -871,6 +873,7 @@ export function InvoicesView({
         <ReceiptModal
           open={Boolean(reprintData)}
           title={reprintData.title}
+          detail={reprintData.detail}
           receiptText58={reprintData.text}
           receiptText80={reprintData.text}
           defaultWidthMm={reprintData.widthMm}

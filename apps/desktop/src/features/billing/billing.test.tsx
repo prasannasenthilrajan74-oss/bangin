@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { amountInWords } from './TaxInvoice';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import {
@@ -341,7 +342,13 @@ describe('cart math & billing flow', () => {
     expect(screen.getByTestId('cart-grand-total').textContent).toBe('₹432.00');
   });
 
-  it('opens PaymentModal on F4, issues invoice, and renders 58mm/80mm Receipt Preview', async () => {
+  it('writes Indian currency groups without rounding away paise', () => {
+    expect(amountInWords(0)).toBe('Indian Rupees Zero Only');
+    expect(amountInWords(123456789)).toBe('Indian Rupees Twelve Lakh Thirty Four Thousand Five Hundred Sixty Seven and Eighty Nine Paise Only');
+    expect(amountInWords(1000000000)).toBe('Indian Rupees One Crore Only');
+  });
+
+  it('opens payment on F4 and supports both A4 invoices and thermal rolls', async () => {
     mockInvoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'issue_invoice_and_record_payments') {
         return {
@@ -372,8 +379,13 @@ describe('cart math & billing flow', () => {
               grandTotalPaise: 10000,
               issuedAt: '2026-12-13T15:00:00Z',
             },
-            items: [],
-            payments: [],
+            items: [{
+              id: 'line-1', productNameSnapshot: 'Mint Cooler', quantity: 1,
+              hsnSacSnapshot: '996331', unitPricePaise: 9000, addonsTotalPaise: 1000,
+              addonsSnapshotJson: '[{"name":"Extra mint"}]', lineTotalPaise: 10000,
+              cgstRateBps: 250, sgstRateBps: 250, igstRateBps: 0,
+            }],
+            payments: [{ amountPaise: 10000, paymentMethod: 'CASH' }],
             refunds: [],
             creditNotes: [],
           },
@@ -425,6 +437,15 @@ describe('cart math & billing flow', () => {
     expect(screen.getByText(/58MM BILL S1\/2627\/000001/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Tax Invoice/i }));
+    const sheet = screen.getByRole('article', { name: 'A4 tax invoice' });
+    expect(sheet.textContent).toContain('Indian Rupees One Hundred Only');
+    expect(sheet.textContent).toContain('Extra mint');
+    expect(sheet.textContent).toContain('996331');
+    expect(sheet.textContent).toContain('CGST (2.50%)');
+    expect(sheet.textContent).toContain('Balance amount₹0.00');
+    expect(document.querySelector('.tax-print')?.textContent).toBe(sheet.textContent);
+    fireEvent.click(screen.getByRole('button', { name: /58mm Roll/i }));
+    expect(document.querySelector('.tax-print')).toBeNull();
     expect(screen.getByText(/58MM INVOICE S1\/2627\/000001/i)).toBeTruthy();
   });
 
