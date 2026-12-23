@@ -468,6 +468,14 @@ export interface SyncStatusDto {
   failures: SyncFailureDto[];
 }
 
+export interface PrintKotResponse {
+  kotNumber: string;
+  orderNumber: string;
+  kotText58: string;
+  kotText80: string;
+  printed: boolean;
+}
+
 export interface BackupRecordDto {
   id: string;
   filePath: string;
@@ -549,6 +557,8 @@ export const ipc = {
     status: 'WAITING' | 'PAID' | 'COMPLETED';
   }) => invoke<{ ok: boolean }>('update_billing_status', { input }),
   listOrders: () => invoke<OrderDto[]>('list_orders'),
+  printKot: (input: { orderId: string; isReprint?: boolean }) =>
+    invoke<PrintKotResponse>('print_kot', { input }),
 
   // 21-26: Invoices, Payments, Cancel & Authorized Refunds
   issueInvoiceAndRecordPayments: (input: IssueInvoiceInput) =>

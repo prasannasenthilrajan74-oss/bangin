@@ -321,7 +321,7 @@ describe('cart math & billing flow', () => {
     const discountInput = screen.getByLabelText('Bill discount value');
     fireEvent.change(discountInput, { target: { value: '10' } });
 
-    const payBtn = screen.getByRole('button', { name: /Pay & Generate Invoice/i });
+    const payBtn = screen.getByRole('button', { name: /Save & Print/i });
     expect((payBtn as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Exceeds your 5% limit/i)).toBeTruthy();
 
@@ -449,7 +449,7 @@ describe('cart math & billing flow', () => {
     expect(screen.getByText(/58MM INVOICE S1\/2627\/000001/i)).toBeTruthy();
   });
 
-  it('saves an order as Waiting and clears the cart for the next customer', async () => {
+  it('supports Hold, mixed Dine-In/Parcel toggle, inline 1-click Save, and KOT printing', async () => {
     mockInvoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'create_or_update_order') {
         return {
@@ -466,21 +466,86 @@ describe('cart math & billing flow', () => {
           items: [],
         };
       }
+      if (cmd === 'print_kot') {
+        return {
+          kotNumber: 'KOT-S1-000001',
+          orderNumber: 'ORD-0001',
+          kotText58: 'KITCHEN ORDER TICKET 58\nPARCEL',
+          kotText80: 'KITCHEN ORDER TICKET 80\nPARCEL',
+          printed: false,
+        };
+      }
+      if (cmd === 'issue_invoice_and_record_payments') {
+        return {
+          invoice: {
+            invoice: {
+              id: 'inv-fast-1',
+              invoiceNumber: 'S1/2627/000002',
+              status: 'PAID',
+              grandTotalPaise: 10000,
+            },
+            items: [],
+            payments: [],
+            refunds: [],
+            creditNotes: [],
+          },
+          receiptText58: '58',
+          receiptText80: '80',
+          billText58: '58B',
+          billText80: '80B',
+          invoiceText58: '58I',
+          invoiceText80: '80I',
+        };
+      }
       throw new Error('fallback');
     });
 
     render(<BillingHarness session={CASHIER_SESSION} />);
 
-    // Add Mint Cooler ₹100 and save as Waiting
+    // 1. Add Mint Cooler ₹100 and put on Hold
     fireEvent.click(screen.getByRole('button', { name: /Mint Cooler/i }));
     expect(screen.getByTestId('cart-grand-total').textContent).toBe('₹100.00');
-
-    fireEvent.click(screen.getByRole('button', { name: /Save as Waiting/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Hold$/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/Order ORD-0001 saved as Waiting/i)).toBeTruthy();
+      expect(screen.getByText(/Order ORD-0001 put on Hold/i)).toBeTruthy();
     });
     expect(screen.getByTestId('cart-grand-total').textContent).toBe('₹0.00');
-    expect(screen.queryByRole('button', { name: /Send KOT/i })).toBeNull();
+
+    // 2. Toggle Mint Cooler to Parcel inside a Dine-In order and send KOT
+    fireEvent.click(screen.getByRole('button', { name: /Mint Cooler/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Mark Mint Cooler as Parcel/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^KOT$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: /KOT KOT-S1-000001/i })).toBeTruthy();
+    });
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'create_or_update_order',
+      expect.objectContaining({
+        input: expect.objectContaining({
+          orderType: OrderType.DINE_IN,
+          items: [
+            expect.objectContaining({
+              productId: 'prod-mojito',
+              notes: '[PARCEL]',
+            }),
+          ],
+        }),
+      }),
+    );
+    expect(mockInvoke).toHaveBeenCalledWith('print_kot', {
+      input: { orderId: 'ord-waiting-1', isReprint: false },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Done \/ Next Order/i }));
+
+    // 3. Inline 1-click Cash Save (no receipt modal popup)
+    fireEvent.click(screen.getByRole('button', { name: /Mint Cooler/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Saved S1\/2627\/000002/i)).toBeTruthy();
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

@@ -1279,6 +1279,14 @@ pub fn list_orders(state: State<'_, AppState>) -> AppResult<Vec<OrderDto>> {
 }
 
 #[tauri::command]
+pub fn print_kot(
+    input: PrintKotInput,
+    state: State<'_, AppState>,
+) -> AppResult<PrintKotResponse> {
+    print_kot_impl(&state.db, &state.printer_out_dir, input)
+}
+
+#[tauri::command]
 pub fn issue_invoice_and_record_payments(
     input: IssueInvoiceInput,
     state: State<'_, AppState>,

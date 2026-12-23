@@ -6,11 +6,15 @@ import {
   AlertCircle,
   CheckCircle2,
   Ban,
+  Printer,
+  Package,
 } from 'lucide-react';
 import { OrderStatus } from '@bangin/shared-contracts';
 import { Modal, StatusPill } from '../../components/ui';
+import { isLineParcel, stripParcelTag } from '../../lib/cartMath';
 import { extractErrorMessage, formatDateTime, formatPaise } from '../../lib/format';
 import { ipc, type OrderDto } from '../../lib/ipc';
+import { KotModal } from '../billing/KotModal';
 
 const ORDER_STATUS_TONE: Record<
   OrderStatus,
@@ -47,6 +51,14 @@ export function OrdersView({
   const [cancelReason, setCancelReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
 
+  // KOT reprint modal
+  const [kotPreview, setKotPreview] = useState<{
+    kotNumber: string;
+    orderNumber: string;
+    kotText58: string;
+    kotText80: string;
+  } | null>(null);
+
   const loadOrders = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -82,6 +94,26 @@ export function OrdersView({
       );
       setNotice(`Order ${order.orderNumber} marked as Completed.`);
       onRefreshTrigger();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePrintKot = async (order: OrderDto) => {
+    setBusyId(order.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const kot = await ipc.printKot({ orderId: order.id, isReprint: true });
+      setKotPreview({
+        kotNumber: kot.kotNumber,
+        orderNumber: kot.orderNumber,
+        kotText58: kot.kotText58,
+        kotText80: kot.kotText80,
+      });
+      setNotice(`KOT ${kot.kotNumber} generated for Order ${order.orderNumber}.`);
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
@@ -247,9 +279,15 @@ export function OrdersView({
                                 + {addons.map((a) => a.name).join(', ')}
                               </div>
                             )}
-                            {item.notes && (
+                            {isLineParcel(item.notes) && (
+                              <span className="ml-1.5 inline-flex items-center gap-0.5 rounded border border-[#E7BB58]/40 bg-[#E7BB58]/15 px-1 py-0.5 align-middle text-[10px] font-bold text-[#E7BB58]">
+                                <Package className="h-2.5 w-2.5" />
+                                Parcel
+                              </span>
+                            )}
+                            {stripParcelTag(item.notes) && (
                               <div className="text-[11px] italic text-[#E7BB58]">
-                                {item.notes}
+                                {stripParcelTag(item.notes)}
                               </div>
                             )}
                           </div>
@@ -272,14 +310,25 @@ export function OrdersView({
                 {(isWaiting || isPaid) && (
                   <div className="flex flex-wrap items-center gap-2 border-t border-[#344158] pt-3">
                     {isWaiting && (
-                      <button
-                        type="button"
-                        onClick={() => onResumeOrderInBilling(order)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E7BB58] px-3 py-2 text-xs font-bold text-[#0B1220] transition hover:bg-[#F0C96E]"
-                      >
-                        <ArrowRightCircle className="h-3.5 w-3.5" />
-                        Bill / Edit
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onResumeOrderInBilling(order)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E7BB58] px-3 py-2 text-xs font-bold text-[#0B1220] transition hover:bg-[#F0C96E]"
+                        >
+                          <ArrowRightCircle className="h-3.5 w-3.5" />
+                          Bill / Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === order.id}
+                          onClick={() => void handlePrintKot(order)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-bold text-[#F2F5FC] transition hover:border-[#E7BB58] hover:bg-[#293750] disabled:opacity-50"
+                        >
+                          <Printer className="h-3.5 w-3.5 text-[#E7BB58]" />
+                          KOT
+                        </button>
+                      </>
                     )}
 
                     {isPaid && (
@@ -370,6 +419,17 @@ export function OrdersView({
           </div>
         </form>
       </Modal>
+
+      {kotPreview && (
+        <KotModal
+          open={Boolean(kotPreview)}
+          kotNumber={kotPreview.kotNumber}
+          orderNumber={kotPreview.orderNumber}
+          kotText58={kotPreview.kotText58}
+          kotText80={kotPreview.kotText80}
+          onClose={() => setKotPreview(null)}
+        />
+      )}
     </div>
   );
 }

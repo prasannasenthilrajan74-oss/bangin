@@ -91,6 +91,7 @@ pub struct ReceiptItemData {
     pub igst_rate_bps: i64,
     pub igst_amount_paise: i64,
     pub line_total_paise: i64,
+    pub notes: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -130,6 +131,29 @@ pub struct ReceiptData {
     pub grand_total_paise: i64,
     pub items: Vec<ReceiptItemData>,
     pub payments: Vec<ReceiptPaymentData>,
+    pub is_reprint: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct KotItemData {
+    pub product_name: String,
+    pub variant_name: Option<String>,
+    pub quantity: i64,
+    pub addons: Vec<String>,
+    pub notes: Option<String>,
+    pub is_parcel: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct KotData {
+    pub brand_name: String,
+    pub kot_number: String,
+    pub order_number: String,
+    pub order_type: String,
+    pub issued_at_utc: String,
+    pub cashier_name: String,
+    pub notes: Option<String>,
+    pub items: Vec<KotItemData>,
     pub is_reprint: bool,
 }
 
@@ -388,9 +412,17 @@ pub fn generate_customer_bill(data: &ReceiptData, width: PaperWidth) -> Generate
             Some(v) if !v.trim().is_empty() => format!("{} ({})", item.product_name, v),
             _ => item.product_name.clone(),
         };
+        let is_parcel = item
+            .notes
+            .as_deref()
+            .map(|n| n.to_ascii_uppercase().contains("[PARCEL]"))
+            .unwrap_or(false);
         let label = format!("{}x {}", item.quantity, base_title);
         let amt = format_paise_inr(item.line_total_paise);
         body_lines.push(lr_line(&label, &amt, cols));
+        if is_parcel && data.order_type != "PARCEL" {
+            body_lines.push("     [PARCEL]".to_string());
+        }
 
         for addon in &item.addons {
             body_lines.push(format!(
@@ -680,6 +712,109 @@ pub fn generate_tax_invoice(data: &ReceiptData, width: PaperWidth) -> GeneratedP
 /// Default receipt generator delegating to the formal GST Tax Invoice layout.
 pub fn generate_receipt(data: &ReceiptData, width: PaperWidth) -> GeneratedPrintJob {
     generate_tax_invoice(data, width)
+}
+
+fn strip_parcel_marker(notes: &str) -> String {
+    let mut cleaned = notes.to_string();
+    for marker in ["[PARCEL]", "[parcel]", "[Parcel]"] {
+        cleaned = cleaned.replace(marker, "");
+    }
+    cleaned.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Generates a clean Kitchen Order Ticket (no prices/GST) highlighting mixed Dine-in vs Parcel items.
+pub fn generate_kot(data: &KotData, width: PaperWidth) -> GeneratedPrintJob {
+    let cols = width.columns();
+    let sep = "-".repeat(cols);
+    let eq_sep = "=".repeat(cols);
+
+    let header_lines = vec![data.brand_name.clone()];
+    let mut preview_lines: Vec<String> = header_lines
+        .iter()
+        .map(|l| center_line(l, cols))
+        .collect();
+
+    let parcel_count = data.items.iter().filter(|i| i.is_parcel).count();
+    let dinein_count = data.items.len().saturating_sub(parcel_count);
+    let is_mixed = parcel_count > 0 && dinein_count > 0;
+    let display_type = if is_mixed {
+        "MIXED (DINE-IN + PARCEL)".to_string()
+    } else {
+        data.order_type.replace('_', "-")
+    };
+
+    let mut body_lines: Vec<String> = Vec::new();
+    body_lines.push(eq_sep.clone());
+    body_lines.push(center_line("KITCHEN ORDER TICKET", cols));
+    if data.is_reprint {
+        body_lines.push(center_line("REPRINT", cols));
+    }
+    body_lines.push(eq_sep.clone());
+
+    body_lines.push(lr_line("KOT:", &data.kot_number, cols));
+    body_lines.push(lr_line("Order:", &data.order_number, cols));
+    body_lines.push(lr_line("Type:", &display_type, cols));
+    body_lines.push(lr_line(
+        "Time:",
+        &format_ist_datetime(&data.issued_at_utc),
+        cols,
+    ));
+    body_lines.push(lr_line("Staff:", &data.cashier_name, cols));
+    body_lines.push(sep.clone());
+    body_lines.push(lr_line("QTY  ITEM", "MODE", cols));
+    body_lines.push(sep.clone());
+
+    for item in &data.items {
+        let base_title = match &item.variant_name {
+            Some(v) if !v.trim().is_empty() => format!("{} ({})", item.product_name, v),
+            _ => item.product_name.clone(),
+        };
+        let mode_label = if item.is_parcel {
+            "PARCEL"
+        } else if is_mixed || data.order_type == "DINE_IN" {
+            "DINE-IN"
+        } else {
+            ""
+        };
+        let left = format!("{}x {}", item.quantity, base_title);
+        body_lines.push(lr_line(&left, mode_label, cols));
+
+        for addon in &item.addons {
+            for l in wrap_text(&format!("+ {addon}"), cols.saturating_sub(4)) {
+                body_lines.push(format!("    {l}"));
+            }
+        }
+        if let Some(raw_note) = &item.notes {
+            let clean = strip_parcel_marker(raw_note);
+            if !clean.is_empty() {
+                for l in wrap_text(&format!("Note: {clean}"), cols.saturating_sub(4)) {
+                    body_lines.push(format!("    {l}"));
+                }
+            }
+        }
+    }
+
+    if let Some(ord_note) = &data.notes {
+        if !ord_note.trim().is_empty() {
+            body_lines.push(sep.clone());
+            for l in wrap_text(&format!("Order Note: {}", ord_note.trim()), cols) {
+                body_lines.push(l);
+            }
+        }
+    }
+
+    body_lines.push(eq_sep);
+    let total_qty: i64 = data.items.iter().map(|i| i.quantity).sum();
+    body_lines.push(lr_line("TOTAL ITEMS", &total_qty.to_string(), cols));
+
+    preview_lines.extend(body_lines.iter().cloned());
+    let escpos_bytes =
+        build_escpos_from_lines(&header_lines, &body_lines, &["KITCHEN ORDER TICKET", "PARCEL", "TOTAL ITEMS"]);
+
+    GeneratedPrintJob {
+        text: preview_lines.join("\n"),
+        escpos_bytes,
+    }
 }
 
 /// Dispatches a print job to Preview, File output directory, or Windows Print Spooler (`winspool.drv`).

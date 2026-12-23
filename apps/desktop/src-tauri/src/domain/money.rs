@@ -299,6 +299,16 @@ pub fn format_order_number(branch_code: &str, device_code: &str, seq: i64) -> Ap
     Ok(format!("ORD-{b}{d}-{seq:06}"))
 }
 
+/// Formats sequential Kitchen Order Ticket number, e.g. `KOT-S1-000001`.
+pub fn format_kot_number(branch_code: &str, device_code: &str, seq: i64) -> AppResult<String> {
+    if seq <= 0 {
+        return Err(AppError::Validation("KOT sequence must be positive".into()));
+    }
+    let b = sanitize_code(branch_code, 2, "S");
+    let d = sanitize_code(device_code, 2, "1");
+    Ok(format!("KOT-{b}{d}-{seq:06}"))
+}
+
 /// Formats GST Rule-46 compliant credit note number (`<= 16` chars), e.g. `CNS1/2627/000001`.
 pub fn format_credit_note_number(
     branch_code: &str,

@@ -76,6 +76,7 @@ pub fn run() {
             commands::cancel_order,
             commands::update_billing_status,
             commands::list_orders,
+            commands::print_kot,
             commands::issue_invoice_and_record_payments,
             commands::list_invoices,
             commands::get_invoice_detail,

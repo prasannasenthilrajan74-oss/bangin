@@ -13,13 +13,14 @@ use crate::db::{
 };
 use crate::domain::money::{
     calculate_line_tax, divide_round_half_up_i128, format_credit_note_number,
-    format_invoice_number, format_order_number, indian_financial_year,
+    format_invoice_number, format_kot_number, format_order_number, indian_financial_year,
     SupplyType, TaxCalculationInput,
 };
 use crate::error::{AppError, AppResult};
 use crate::printer::{
-    dispatch_print_job, generate_customer_bill, generate_tax_invoice, PaperWidth,
-    PrinterMode, ReceiptAddonLine, ReceiptData, ReceiptItemData, ReceiptPaymentData,
+    dispatch_print_job, generate_customer_bill, generate_kot, generate_tax_invoice, KotData,
+    KotItemData, PaperWidth, PrinterMode, ReceiptAddonLine, ReceiptData, ReceiptItemData,
+    ReceiptPaymentData,
 };
 use crate::sync::SyncEngine;
 
@@ -1774,12 +1775,34 @@ pub fn build_receipt_data_in_conn(
         .optional()?
         .unwrap_or_else(|| ("ORD".to_string(), "DINE_IN".to_string()));
 
+    let mut order_item_notes_stmt = conn.prepare(
+        "SELECT product_id, COALESCE(variant_id, ''), notes FROM order_items WHERE order_id = ?1",
+    )?;
+    let order_notes_rows: Vec<(String, String, Option<String>)> = order_item_notes_stmt
+        .query_map(params![detail.invoice.order_id], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut consumed_note_idx = vec![false; order_notes_rows.len()];
+
     let items = detail
         .items
         .iter()
         .map(|it| {
             let parsed: Vec<ResolvedAddonDto> =
                 serde_json::from_str(&it.addons_snapshot_json).unwrap_or_default();
+            let it_variant = it.variant_id.as_deref().unwrap_or("");
+            let matched_note = order_notes_rows
+                .iter()
+                .enumerate()
+                .find(|(idx, (pid, vid, _))| {
+                    !consumed_note_idx[*idx] && pid == &it.product_id && vid == it_variant
+                })
+                .map(|(idx, (_, _, note))| {
+                    consumed_note_idx[idx] = true;
+                    note.clone()
+                })
+                .flatten();
             ReceiptItemData {
                 product_name: it.product_name_snapshot.clone(),
                 variant_name: it.variant_name_snapshot.clone(),
@@ -1803,6 +1826,7 @@ pub fn build_receipt_data_in_conn(
                 igst_rate_bps: it.igst_rate_bps,
                 igst_amount_paise: it.igst_amount_paise,
                 line_total_paise: it.line_total_paise,
+                notes: matched_note,
             }
         })
         .collect();
@@ -2037,6 +2061,138 @@ pub fn reprint_receipt_impl(
 
     Ok(ReprintReceiptResponse {
         receipt_text: job.text,
+        printed: dispatch.printed,
+    })
+}
+
+pub fn print_kot_impl(
+    db: &DbManager,
+    printer_out_dir: &Path,
+    input: PrintKotInput,
+) -> AppResult<PrintKotResponse> {
+    let user = require_active_session(db, None)?;
+    check_permission(&user, "order:manage")?;
+    let is_reprint = input.is_reprint.unwrap_or(false);
+
+    let (kot_data, width, mode, printer_name) = db.with_immediate_tx(|tx| {
+        let order = fetch_order_dto(tx, &input.order_id)?;
+        let branch_code = tx
+            .query_row(
+                "SELECT branch_code FROM branches WHERE id = ?1",
+                params![order.branch_id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .unwrap_or_else(|| "S".to_string());
+        let brand_name = tx
+            .query_row(
+                "SELECT brand_name FROM branches WHERE id = ?1",
+                params![order.branch_id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .unwrap_or_else(|| "Bangin'".to_string());
+        let device_code = get_config_or(tx, "device_code", "1")?;
+        let device_id = get_config_or(tx, "device_id", "local-device")?;
+        let now_utc = Utc::now();
+        let fy = indian_financial_year(now_utc);
+        let seq = allocate_sequence(tx, &format!("KOT:{fy}"))?;
+        let kot_number = format_kot_number(&branch_code, &device_code, seq)?;
+
+        let items: Vec<KotItemData> = order
+            .items
+            .iter()
+            .map(|it| {
+                let parsed: Vec<ResolvedAddonDto> =
+                    serde_json::from_str(&it.addons_json).unwrap_or_default();
+                let is_parcel = order.order_type == "PARCEL"
+                    || it
+                        .notes
+                        .as_deref()
+                        .map(|n| n.to_ascii_uppercase().contains("[PARCEL]"))
+                        .unwrap_or(false);
+                KotItemData {
+                    product_name: it.product_name.clone(),
+                    variant_name: it.variant_name.clone(),
+                    quantity: it.quantity,
+                    addons: parsed.into_iter().map(|a| a.name).collect(),
+                    notes: it.notes.clone(),
+                    is_parcel,
+                }
+            })
+            .collect();
+
+        let width_mm = get_config_or(tx, "printer_width_mm", "80")?
+            .parse()
+            .unwrap_or(80);
+        let width = PaperWidth::from_mm(width_mm)?;
+        let mode_str = get_config_or(tx, "printer_mode", "PREVIEW")?;
+        let mode = PrinterMode::from_str_checked(&mode_str)?;
+        let printer_name = get_config_or(tx, "printer_name", "")?;
+
+        write_audit_log(
+            tx,
+            &order.branch_id,
+            &device_id,
+            Some(&user.id),
+            &user.role,
+            "KOT_PRINTED",
+            "orders",
+            &order.id,
+            None,
+            Some(&json!({
+                "kotNumber": kot_number,
+                "orderNumber": order.order_number,
+                "isReprint": is_reprint,
+                "itemCount": items.len(),
+            })),
+            Some(if is_reprint {
+                "KOT reprint"
+            } else {
+                "Kitchen Order Ticket issued"
+            }),
+            false,
+        )?;
+
+        Ok((
+            KotData {
+                brand_name,
+                kot_number,
+                order_number: order.order_number,
+                order_type: order.order_type,
+                issued_at_utc: now_utc.to_rfc3339(),
+                cashier_name: user.full_name.clone(),
+                notes: order.notes,
+                items,
+                is_reprint,
+            },
+            width,
+            mode,
+            printer_name,
+        ))
+    })?;
+
+    let job_58 = generate_kot(&kot_data, PaperWidth::Mm58);
+    let job_80 = generate_kot(&kot_data, PaperWidth::Mm80);
+    let active_job = if width == PaperWidth::Mm58 {
+        &job_58
+    } else {
+        &job_80
+    };
+
+    let dispatch = dispatch_print_job(
+        mode,
+        &printer_name,
+        printer_out_dir,
+        &format!("{}_kot", kot_data.kot_number),
+        active_job,
+    )?;
+
+    Ok(PrintKotResponse {
+        kot_number: kot_data.kot_number,
+        order_number: kot_data.order_number,
+        kot_text_58: job_58.text,
+        kot_text_80: job_80.text,
         printed: dispatch.printed,
     })
 }

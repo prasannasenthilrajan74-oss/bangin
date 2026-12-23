@@ -500,6 +500,23 @@ pub struct ReprintReceiptResponse {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct PrintKotInput {
+    pub order_id: String,
+    pub is_reprint: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintKotResponse {
+    pub kot_number: String,
+    pub order_number: String,
+    pub kot_text_58: String,
+    pub kot_text_80: String,
+    pub printed: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AuthorizedRefundInput {
     pub invoice_id: String,
     pub amount_paise: i64,

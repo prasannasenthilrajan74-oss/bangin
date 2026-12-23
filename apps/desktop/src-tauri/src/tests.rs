@@ -720,26 +720,59 @@ fn test_billing_split_payments_pending_upi_and_58_80mm_receipts() {
         .find(|v| v.name == "Large")
         .expect("large");
 
-    // 1. Create order in WAITING status (no KOT)
+    // 1. Create mixed Dine-In + Parcel order in WAITING status & verify KOT printing
     let order = create_or_update_order_impl(
         &state.db,
         CreateOrUpdateOrderInput {
             order_id: None,
             order_type: "DINE_IN".into(),
             notes: Some("Extra crispy".into()),
-            items: vec![CartItemInput {
-                product_id: popcorn.id.clone(),
-                variant_id: Some(large.id.clone()),
-                quantity: 2,
-                addon_ids: vec![],
-                item_discount_paise: 0,
-                notes: Some("No spice".into()),
-            }],
+            items: vec![
+                CartItemInput {
+                    product_id: popcorn.id.clone(),
+                    variant_id: Some(large.id.clone()),
+                    quantity: 1,
+                    addon_ids: vec![],
+                    item_discount_paise: 0,
+                    notes: Some("No spice".into()),
+                },
+                CartItemInput {
+                    product_id: popcorn.id.clone(),
+                    variant_id: Some(large.id.clone()),
+                    quantity: 1,
+                    addon_ids: vec![],
+                    item_discount_paise: 0,
+                    notes: Some("[PARCEL] Extra box".into()),
+                },
+            ],
         },
     )
     .expect("create order");
     assert_eq!(order.order_number, "ORD-S1-000001");
     assert_eq!(order.status, "WAITING");
+
+    let kot = crate::commands::billing::print_kot_impl(
+        &state.db,
+        &state.printer_out_dir,
+        PrintKotInput {
+            order_id: order.id.clone(),
+            is_reprint: Some(false),
+        },
+    )
+    .expect("print kot");
+    assert!(kot.kot_number.starts_with("KOT-S1-"));
+    assert!(kot.printed);
+    assert!(kot.kot_text_80.contains("KITCHEN ORDER TICKET"));
+    assert!(kot.kot_text_80.contains("MIXED (DINE-IN + PARCEL)"));
+    assert!(kot.kot_text_80.contains("DINE-IN"));
+    assert!(kot.kot_text_80.contains("PARCEL"));
+    assert!(!kot.kot_text_80.contains("₹"));
+    for line in kot.kot_text_58.lines() {
+        assert!(
+            line.chars().count() <= 32,
+            "58mm KOT line exceeded 32 cols: '{line}'"
+        );
+    }
 
     // 2. Manual UPI without external box confirmation MUST fail by default
     let unconfirmed_upi_err = issue_invoice_and_record_payments_impl(

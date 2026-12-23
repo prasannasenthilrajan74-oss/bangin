@@ -28,6 +28,26 @@ export interface ActiveCartLine {
   notes: string | null;
 }
 
+export const PARCEL_NOTE_TAG = '[PARCEL]';
+
+export function isLineParcel(notes: string | null | undefined): boolean {
+  if (!notes) return false;
+  return /\[PARCEL\]/i.test(notes);
+}
+
+export function stripParcelTag(notes: string | null | undefined): string {
+  if (!notes) return '';
+  return notes.replace(/\[PARCEL\]/gi, '').replace(/\s+/g, ' ').trim();
+}
+
+export function toggleLineParcelNote(notes: string | null | undefined): string | null {
+  const clean = stripParcelTag(notes);
+  if (isLineParcel(notes)) {
+    return clean || null;
+  }
+  return clean ? `${PARCEL_NOTE_TAG} ${clean}` : PARCEL_NOTE_TAG;
+}
+
 export function buildLineKey(
   productId: string,
   variantId: string | null,

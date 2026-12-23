@@ -6,15 +6,22 @@ import {
   Minus,
   Trash2,
   Clock,
-  Receipt,
   ShieldAlert,
   CheckCircle2,
   UtensilsCrossed,
   AlertCircle,
+  Banknote,
+  QrCode,
+  Split,
+  Package,
+  Save,
+  Printer,
+  ClipboardList,
 } from 'lucide-react';
 import {
   DiscountType,
   OrderType,
+  PaymentMethod,
   SupplyType,
 } from '@bangin/shared-contracts';
 import {
@@ -26,8 +33,11 @@ import {
 import {
   buildLineKey,
   computeLocalCartPreview,
+  isLineParcel,
   requiresDiscountOverride,
   resolveProductPricePaise,
+  stripParcelTag,
+  toggleLineParcelNote,
   toCartItemInputs,
   type ActiveCartLine,
 } from '../../lib/cartMath';
@@ -52,7 +62,8 @@ import {
   type ProductVariantDto,
   type SessionDto,
 } from '../../lib/ipc';
-import { PaymentModal, type InitialBillingStatus } from './PaymentModal';
+import { KotModal } from './KotModal';
+import { PaymentModal, type InitialBillingStatus, type PayTab } from './PaymentModal';
 import { ReceiptModal } from './ReceiptModal';
 import { VariantAddonModal } from './VariantAddonModal';
 
@@ -117,7 +128,11 @@ export function BillingView({
   const [pickerProduct, setPickerProduct] = useState<ProductDto | null>(null);
 
   // Payment & Receipt modals
+  const [paymentType, setPaymentType] = useState<PayTab>('CASH');
+  const [inlineUpiConfirmed, setInlineUpiConfirmed] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentModalTab, setPaymentModalTab] = useState<PayTab>('CASH');
+  const [paymentPrintAfter, setPaymentPrintAfter] = useState(true);
   const [issuingInvoice, setIssuingInvoice] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -132,7 +147,15 @@ export function BillingView({
     invoiceText80: string;
   } | null>(null);
 
+  const [kotPreview, setKotPreview] = useState<{
+    kotNumber: string;
+    orderNumber: string;
+    kotText58: string;
+    kotText80: string;
+  } | null>(null);
+
   const [savingWaiting, setSavingWaiting] = useState(false);
+  const [sendingKot, setSendingKot] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [bannerInfo, setBannerInfo] = useState<string | null>(null);
 
@@ -247,7 +270,7 @@ export function BillingView({
     }
   }, [needsDiscountOverride, verifiedOverride]);
 
-  // Global keyboard shortcuts: F2 focus search, F4 open payment modal
+  // Global keyboard shortcuts: F2 focus search, F4 open payment / save & print
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'F2') {
@@ -258,6 +281,8 @@ export function BillingView({
         e.preventDefault();
         if (cartLines.length > 0 && overrideSatisfied && !paymentModalOpen) {
           setPaymentError(null);
+          setPaymentModalTab(paymentType);
+          setPaymentPrintAfter(true);
           setPaymentModalOpen(true);
         } else if (cartLines.length > 0 && !overrideSatisfied) {
           setOverrideModalOpen(true);
@@ -266,7 +291,7 @@ export function BillingView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cartLines.length, overrideSatisfied, paymentModalOpen]);
+  }, [cartLines.length, overrideSatisfied, paymentModalOpen, paymentType]);
 
   const addSelectionToCart = (params: {
     product: ProductDto;
@@ -348,6 +373,33 @@ export function BillingView({
     setCartLines((prev) => prev.filter((l) => l.lineKey !== lineKey));
   };
 
+  const toggleLineParcel = (lineKey: string) => {
+    setCartLines((prev) => {
+      const idx = prev.findIndex((l) => l.lineKey === lineKey);
+      if (idx < 0) return prev;
+      const line = prev[idx];
+      const nextNotes = toggleLineParcelNote(line.notes);
+      const nextKey = buildLineKey(
+        line.productId,
+        line.variantId,
+        line.addons.map((a) => a.id),
+        nextNotes,
+      );
+      const next = [...prev];
+      const existingIdx = next.findIndex((l, i) => i !== idx && l.lineKey === nextKey);
+      if (existingIdx >= 0) {
+        next[existingIdx] = {
+          ...next[existingIdx],
+          quantity: next[existingIdx].quantity + line.quantity,
+        };
+        next.splice(idx, 1);
+        return next;
+      }
+      next[idx] = { ...line, notes: nextNotes, lineKey: nextKey };
+      return next;
+    });
+  };
+
   const resetCart = () => {
     setCartLines([]);
     setActiveOrder(null);
@@ -355,6 +407,8 @@ export function BillingView({
     setBillDiscountInput('');
     setBillDiscountReason('');
     setVerifiedOverride(null);
+    setPaymentType('CASH');
+    setInlineUpiConfirmed(false);
     setBannerError(null);
     setBannerInfo(null);
   };
@@ -389,7 +443,7 @@ export function BillingView({
     }
   };
 
-  const handleSaveAsWaiting = async () => {
+  const handleHoldOrder = async () => {
     if (cartLines.length === 0) return;
     setSavingWaiting(true);
     setBannerError(null);
@@ -403,7 +457,7 @@ export function BillingView({
       });
       resetCart();
       setBannerInfo(
-        `Order ${savedOrder.orderNumber} saved as Waiting. Ready for next customer.`,
+        `Order ${savedOrder.orderNumber} put on Hold. Ready for next customer.`,
       );
       onOrderOrInvoiceCommitted();
     } catch (err) {
@@ -413,12 +467,44 @@ export function BillingView({
     }
   };
 
+  const handleSendKot = async () => {
+    if (cartLines.length === 0) return;
+    setSendingKot(true);
+    setBannerError(null);
+    setBannerInfo(null);
+    try {
+      const isReprint = Boolean(activeOrder);
+      const savedOrder = await ipc.createOrUpdateOrder({
+        orderId: activeOrder?.id ?? null,
+        orderType,
+        notes: orderNotes.trim() || null,
+        items: toCartItemInputs(cartLines),
+      });
+      const kot = await ipc.printKot({ orderId: savedOrder.id, isReprint });
+      resetCart();
+      setKotPreview({
+        kotNumber: kot.kotNumber,
+        orderNumber: kot.orderNumber,
+        kotText58: kot.kotText58,
+        kotText80: kot.kotText80,
+      });
+      setBannerInfo(`KOT ${kot.kotNumber} sent for Order ${kot.orderNumber}.`);
+      onOrderOrInvoiceCommitted();
+    } catch (err) {
+      setBannerError(extractErrorMessage(err));
+    } finally {
+      setSendingKot(false);
+    }
+  };
+
   const handleIssueInvoice = async (
     payments: PaymentLegInput[],
     initialStatus: InitialBillingStatus,
+    shouldPrint = true,
   ) => {
     setIssuingInvoice(true);
     setPaymentError(null);
+    setBannerError(null);
     try {
       const result = await ipc.issueInvoiceAndRecordPayments({
         orderId: activeOrder?.id ?? null,
@@ -436,22 +522,69 @@ export function BillingView({
 
       setPaymentModalOpen(false);
       resetCart();
-      setReceiptPreview({
-        detail: result.invoice,
-        title: `Order ${result.invoice.invoice.invoiceNumber} — ${result.invoice.invoice.status}`,
-        text58: result.receiptText58,
-        text80: result.receiptText80,
-        billText58: result.billText58,
-        billText80: result.billText80,
-        invoiceText58: result.invoiceText58,
-        invoiceText80: result.invoiceText80,
-      });
+      if (shouldPrint) {
+        setReceiptPreview({
+          detail: result.invoice,
+          title: `Order ${result.invoice.invoice.invoiceNumber} — ${result.invoice.invoice.status}`,
+          text58: result.receiptText58,
+          text80: result.receiptText80,
+          billText58: result.billText58,
+          billText80: result.billText80,
+          invoiceText58: result.invoiceText58,
+          invoiceText80: result.invoiceText80,
+        });
+      } else {
+        setBannerInfo(
+          `Saved ${result.invoice.invoice.invoiceNumber} (${formatPaise(result.invoice.invoice.grandTotalPaise)}).`,
+        );
+      }
       onOrderOrInvoiceCommitted();
     } catch (err) {
-      setPaymentError(extractErrorMessage(err));
+      const msg = extractErrorMessage(err);
+      setPaymentError(msg);
+      setBannerError(msg);
     } finally {
       setIssuingInvoice(false);
     }
+  };
+
+  const handleQuickCheckout = (shouldPrint: boolean) => {
+    if (cartLines.length === 0) return;
+    if (!overrideSatisfied) {
+      setOverrideModalOpen(true);
+      return;
+    }
+    if (paymentType === 'SPLIT') {
+      setPaymentError(null);
+      setPaymentModalTab('SPLIT');
+      setPaymentPrintAfter(shouldPrint);
+      setPaymentModalOpen(true);
+      return;
+    }
+    if (paymentType === 'UPI' && !inlineUpiConfirmed) {
+      setPaymentError(null);
+      setPaymentModalTab('UPI');
+      setPaymentPrintAfter(shouldPrint);
+      setPaymentModalOpen(true);
+      return;
+    }
+    const leg: PaymentLegInput =
+      paymentType === 'UPI'
+        ? {
+            paymentMethod: PaymentMethod.UPI,
+            amountPaise: preview.grandTotalPaise,
+            tenderedPaise: preview.grandTotalPaise,
+            referenceNote: null,
+            confirmedExternalUpiBox: true,
+          }
+        : {
+            paymentMethod: PaymentMethod.CASH,
+            amountPaise: preview.grandTotalPaise,
+            tenderedPaise: preview.grandTotalPaise,
+            referenceNote: null,
+            confirmedExternalUpiBox: false,
+          };
+    void handleIssueInvoice([leg], 'PAID', shouldPrint);
   };
 
   return (
@@ -758,6 +891,10 @@ export function BillingView({
                   (line.unitPricePaise + addonsUnit) * line.quantity -
                     line.itemDiscountPaise;
 
+                const lineIsParcel =
+                  orderType === OrderType.PARCEL || isLineParcel(line.notes);
+                const cleanNote = stripParcelTag(line.notes);
+
                 return (
                   <div
                     key={line.lineKey}
@@ -789,21 +926,50 @@ export function BillingView({
                             ))}
                           </div>
                         )}
-                        {line.notes && (
+                        {cleanNote && (
                           <div className="mt-1 text-[11px] italic text-[#E7BB58]">
-                            Note: {line.notes}
+                            Note: {cleanNote}
                           </div>
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        aria-label={`Remove ${line.productName}`}
-                        onClick={() => removeLine(line.lineKey)}
-                        className="rounded p-1 text-[#8295C1] hover:bg-rose-500/15 hover:text-rose-300"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleLineParcel(line.lineKey)}
+                          title={
+                            lineIsParcel
+                              ? 'Marked as Parcel — tap for Dine-In'
+                              : 'Dine-In — tap to mark as Parcel'
+                          }
+                          aria-label={
+                            lineIsParcel
+                              ? `Switch ${line.productName} to Dine-In`
+                              : `Mark ${line.productName} as Parcel`
+                          }
+                          aria-pressed={lineIsParcel}
+                          className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-1 text-[10px] font-bold transition ${
+                            lineIsParcel
+                              ? 'border-[#E7BB58]/50 bg-[#E7BB58]/15 text-[#E7BB58]'
+                              : 'border-[#344158] bg-[#252F43] text-[#B8C4D9] hover:border-[#E7BB58]/40 hover:text-[#F2F5FC]'
+                          }`}
+                        >
+                          {lineIsParcel ? (
+                            <Package className="h-3 w-3" />
+                          ) : (
+                            <UtensilsCrossed className="h-3 w-3" />
+                          )}
+                          <span>{lineIsParcel ? 'Parcel' : 'Dine'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${line.productName}`}
+                          onClick={() => removeLine(line.lineKey)}
+                          className="rounded p-1 text-[#8295C1] hover:bg-rose-500/15 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="mt-2 flex items-center justify-between">
@@ -988,28 +1154,110 @@ export function BillingView({
               className="w-full rounded-lg border border-[#46536A] bg-[#293750] px-3 py-1.5 text-xs text-[#F2F5FC] placeholder-[#8295C1] focus:border-[#E7BB58] focus:outline-none"
             />
 
-            <div className="grid grid-cols-[1fr_1.55fr] gap-2">
+            {/* Inline Payment Selector (fewer clicks!) */}
+            <div className="space-y-1.5">
+              <div
+                role="group"
+                aria-label="Payment method"
+                className="grid grid-cols-3 gap-1 rounded-xl border border-[#344158] bg-[#1A2539] p-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentType('CASH');
+                    setInlineUpiConfirmed(false);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                    paymentType === 'CASH'
+                      ? 'bg-[#243E8C] text-[#F2F5FC]'
+                      : 'text-[#B8C4D9] hover:bg-[#252F43] hover:text-[#F2F5FC]'
+                  }`}
+                >
+                  <Banknote className="h-3.5 w-3.5" />
+                  Cash
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentType('UPI')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                    paymentType === 'UPI'
+                      ? 'bg-[#243E8C] text-[#F2F5FC]'
+                      : 'text-[#B8C4D9] hover:bg-[#252F43] hover:text-[#F2F5FC]'
+                  }`}
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                  UPI
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentType('SPLIT');
+                    setInlineUpiConfirmed(false);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                    paymentType === 'SPLIT'
+                      ? 'bg-[#243E8C] text-[#F2F5FC]'
+                      : 'text-[#B8C4D9] hover:bg-[#252F43] hover:text-[#F2F5FC]'
+                  }`}
+                >
+                  <Split className="h-3.5 w-3.5" />
+                  Split
+                </button>
+              </div>
+
+              {paymentType === 'UPI' && (
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E7BB58]/35 bg-[#E7BB58]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#E7BB58]">
+                  <input
+                    type="checkbox"
+                    checked={inlineUpiConfirmed}
+                    onChange={(e) => setInlineUpiConfirmed(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[#E7BB58]"
+                  />
+                  <span>Verified on external UPI box</span>
+                </label>
+              )}
+            </div>
+
+            {/* 4 Fast Checkout Actions: Save, KOT, Save & Print, Hold */}
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={cartLines.length === 0 || savingWaiting}
-                onClick={handleSaveAsWaiting}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#46536A] bg-[#252F43] px-3 py-3 text-xs font-bold text-[#F2F5FC] transition hover:border-[#E7BB58] hover:bg-[#293750] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={cartLines.length === 0 || issuingInvoice || !overrideSatisfied}
+                onClick={() => handleQuickCheckout(false)}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#46536A] bg-[#243E8C] px-3 py-2.5 text-xs font-bold text-[#F2F5FC] transition hover:bg-[#2E4FA8] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Clock className="h-3.5 w-3.5 text-[#E7BB58]" />
-                {savingWaiting ? 'Saving...' : 'Save as Waiting'}
+                <Save className="h-3.5 w-3.5" />
+                Save
               </button>
 
               <button
                 type="button"
-                disabled={cartLines.length === 0 || !overrideSatisfied}
-                onClick={() => {
-                  setPaymentError(null);
-                  setPaymentModalOpen(true);
-                }}
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#E7BB58] px-4 py-3 text-sm font-bold text-[#0B1220] shadow-sm transition hover:bg-[#F0C96E] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={cartLines.length === 0 || issuingInvoice || !overrideSatisfied}
+                onClick={() => handleQuickCheckout(true)}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-[#E7BB58] px-3 py-2.5 text-xs font-bold text-[#0B1220] shadow-sm transition hover:bg-[#F0C96E] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Receipt className="h-4 w-4" />
-                Pay &amp; Generate Invoice (F4)
+                <Printer className="h-3.5 w-3.5" />
+                Save &amp; Print
+              </button>
+
+              <button
+                type="button"
+                disabled={cartLines.length === 0 || sendingKot}
+                onClick={handleSendKot}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-bold text-[#F2F5FC] transition hover:border-[#E7BB58] hover:bg-[#293750] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ClipboardList className="h-3.5 w-3.5 text-[#E7BB58]" />
+                {sendingKot ? 'Sending...' : 'KOT'}
+              </button>
+
+              <button
+                type="button"
+                disabled={cartLines.length === 0 || savingWaiting}
+                onClick={handleHoldOrder}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#46536A] bg-[#252F43] px-3 py-2 text-xs font-bold text-[#B8C4D9] transition hover:border-[#E7BB58] hover:bg-[#293750] hover:text-[#F2F5FC] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Clock className="h-3.5 w-3.5 text-[#E7BB58]" />
+                {savingWaiting ? 'Holding...' : 'Hold'}
               </button>
             </div>
           </div>
@@ -1075,11 +1323,27 @@ export function BillingView({
         open={paymentModalOpen}
         grandTotalPaise={preview.grandTotalPaise}
         orderSummaryLabel={`${orderType.replace('_', '-')} · ${cartLines.reduce((s, l) => s + l.quantity, 0)} items`}
+        defaultTab={paymentModalTab}
         submitting={issuingInvoice}
         error={paymentError}
         onClose={() => setPaymentModalOpen(false)}
-        onSubmitPayments={handleIssueInvoice}
+        onSubmitPayments={(payments, status) =>
+          void handleIssueInvoice(payments, status, paymentPrintAfter)
+        }
       />
+
+      {/* Kitchen Order Ticket Preview (58mm & 80mm) */}
+      {kotPreview && (
+        <KotModal
+          open={Boolean(kotPreview)}
+          kotNumber={kotPreview.kotNumber}
+          orderNumber={kotPreview.orderNumber}
+          kotText58={kotPreview.kotText58}
+          kotText80={kotPreview.kotText80}
+          defaultWidthMm={deviceConfig.printerWidthMm}
+          onClose={() => setKotPreview(null)}
+        />
+      )}
 
       {/* Printable Customer Bill / GST Tax Invoice Preview (58mm & 80mm) */}
       {receiptPreview && (
