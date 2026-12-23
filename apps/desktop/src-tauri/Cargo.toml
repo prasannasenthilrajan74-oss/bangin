@@ -1,6 +1,6 @@
 [package]
 name = "bangin-pos-desktop"
-version = "1.0.1"
+version = "1.0.19"
 description = "Offline-first Windows Restaurant Billing POS for Bangin'"
 authors = ["Bangin' Engineering"]
 edition = "2021"
